@@ -1,0 +1,12 @@
+# AI-assisted development log
+
+This log was reconstructed on 2026-12-18 from the available Copilot conversation because no original AI-Assisted Development Log was in the workspace. It records only changes evidenced in that conversation; group review names and original timestamps were not available. Requirement references were reconciled to [CI3.txt](../CI3.txt); verify or amend the authorship details with the group before submission.
+
+| Entry | AI-assisted feature/code | Files | Human review status | Tests written for generated behavior |
+| --- | --- | --- | --- | --- |
+| AI-01 | SQLite feedback model: create/tracking code, category routing, per-user lookup, filters, report metrics, Guidance urgency ordering, anonymous date-only storage, response updates, and audit entries | [feedbackModel.js](../models/feedbackModel.js), [db.js](../config/db.js) | No reviewer name recorded | TC-05–TC-09, TC-11–TC-15, TC-18–TC-22, TC-27–TC-28, TC-33–TC-36, TC-44–TC-45, TC-47 |
+| AI-02 | Admin/Guidance dashboards and role-scoped details, student/teacher submissions, reports, account-management views, and theme behavior | [admin-dashboard.ejs](../views/admin-dashboard.ejs), [student-dashboard.ejs](../views/student-dashboard.ejs), [feedback-details.ejs](../views/feedback-details.ejs), [reports.ejs](../views/reports.ejs), [users.ejs](../views/users.ejs) | No reviewer name recorded | TC-01, TC-09, TC-11–TC-16, TC-27–TC-29, TC-33–TC-39, TC-45 |
+| AI-03 | Role-aware login redirect, current-account activation checks, session logout/expiry, authorization, and required environment session secret | [authController.js](../controllers/authController.js), [auth.js](../middleware/auth.js), [userModel.js](../models/userModel.js), [app.js](../app.js) | No reviewer name recorded | TC-01–TC-04, TC-09–TC-10, TC-12, TC-17, TC-32–TC-33, TC-40–TC-44, TC-46 |
+| AI-04 | Server-side form validation, Unicode/punctuation handling, XSS-safe rendering checks, account-name boundary fix, and rejected-reply retention | [adminController.js](../controllers/adminController.js), [feedbackController.js](../controllers/feedbackController.js), [feedback-details.ejs](../views/feedback-details.ejs) | No reviewer name recorded | TC-02, TC-05, TC-16–TC-31 |
+
+All cited tests used disposable SQLite databases and local HTTP/browser sessions; no run selected the existing `campus.db`. TC-29 also has its original keyboard-run screenshot. See [test-cases.md](testing/test-cases.md) and [docs/evidence/](evidence/).

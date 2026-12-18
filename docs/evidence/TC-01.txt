@@ -1,0 +1,11 @@
+Activity 1 evidence ? TC-01
+Title: Each role can sign in to its dashboard
+Category: Functional
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:08.111Z
+Result: Pass
+admin: POST /login HTTP 302, redirect /admin/dashboard; dashboard HTTP 200
+owner: POST /login HTTP 302, redirect /student/dashboard; dashboard HTTP 200
+other: POST /login HTTP 302, redirect /student/dashboard; dashboard HTTP 200
+teacher: POST /login HTTP 302, redirect /student/dashboard; dashboard HTTP 200
+guidance: POST /login HTTP 302, redirect /guidance/dashboard; dashboard HTTP 200

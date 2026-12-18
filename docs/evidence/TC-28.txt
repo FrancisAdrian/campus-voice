@@ -1,0 +1,10 @@
+Activity 1 evidence ? TC-28
+Title: Dashboard search safely finds apostrophe text and trims query
+Category: Functional
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:10.581Z
+Result: Pass
+GET /admin/dashboard?q=" O'Brien safety ": HTTP 200; matching result shown without SQL error
+
+Supplemental boundary retest:
+empty / one-character x / trimmed apostrophe search HTTP 200/200/200; special query matched

@@ -1,0 +1,6 @@
+Activity 1 evidence - TC-28 CI3 filters
+Requirement: CI3 FR-7
+Environment: local Express app, disposable SQLite database, integrated browser
+Request: /admin/dashboard?category=Facilities&status=Pending&q=CI3%20general%20admin%20item
+Result: HTTP 200; matching Facilities/Pending general item displayed; Safety items excluded.
+The existing TC-28 run also verified empty, one-character, apostrophe, and whitespace-trimmed keyword searches.

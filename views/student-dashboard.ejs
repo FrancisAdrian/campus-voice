@@ -1,0 +1,26 @@
+<%- include('partials/header', {title:'My submissions'}) %>
+<h1>My submissions</h1>
+<p>Submissions you sent while signed in and without selecting anonymous are listed here.</p>
+<p><a class="btn" href="/submit">Send feedback</a></p>
+
+<% if (!items.length) { %>
+  <p class="card hint">You have no linked submissions yet. Anonymous submissions can be checked with their tracking code.</p>
+<% } else { %>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Subject</th><th>Category</th><th>Status</th><th>Submitted</th><th>Tracking code</th></tr></thead>
+      <tbody>
+        <% items.forEach(function(item){ %>
+          <tr>
+            <td><strong><%= item.subject %></strong><br><span class="hint"><%= item.type %></span></td>
+            <td><%= item.category %></td>
+            <td><span class="badge"><%= item.status %></span></td>
+            <td><%= item.created_at.slice(0, 10) %></td>
+            <td><a href="/track?code=<%= encodeURIComponent(item.tracking_code) %>"><%= item.tracking_code %></a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+<%- include('partials/footer') %>

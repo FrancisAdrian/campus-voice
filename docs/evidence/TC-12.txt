@@ -1,0 +1,7 @@
+Activity 1 evidence ? TC-12
+Title: Guidance cannot view an admin-assigned feedback detail
+Category: Security
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:08.701Z
+Result: Pass
+GET Guidance detail for Facilities id=5 and Safety id=4: HTTP 403 denied; HTTP 200 allowed

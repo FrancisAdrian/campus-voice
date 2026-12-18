@@ -1,0 +1,9 @@
+Activity 1 evidence - TC-33
+Requirement: CI3 FR-6, FR-7, FR-9; UC-5
+Environment: local Express app, disposable SQLite database
+Test item: CV-359A1A11 (anonymous Safety / High); general item: CV-95F21A36 (Facilities)
+Admin dashboard: general item displayed; Safety item absent.
+Admin GET /admin/feedback/1: HTTP 403.
+Admin POST /admin/feedback/1/respond: HTTP 403.
+Tracking after blocked POST still showed the existing Resolved status and Guidance reply; unauthorized response was absent.
+Result: Pass. The category restriction is enforced in dashboard, detail, and response paths.

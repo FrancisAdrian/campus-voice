@@ -1,0 +1,7 @@
+Activity 1 evidence - TC-35
+Requirement: CI3 FR-2, NFR-4
+Environment: disposable SQLite database
+Three anonymous HTTP submissions returned distinct tracking codes (`CV-359A1A11`, `CV-C5F7A01A`, `CV-95F21A36`), had user_id NULL, and created_at values in YYYY-MM-DD format (length 10).
+PRAGMA table_info(feedback) showed no IP column.
+A legacy anonymous row with created_at `2025-01-02T03:04:05.000Z` was migrated to `2025-01-02` at startup.
+Result: Pass; anonymity/date precision after DEF-004 fix and unique-code requirement verified.

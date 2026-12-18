@@ -1,0 +1,12 @@
+Activity 1 evidence ? TC-23
+Title: Account name accepts one and maximum 100 characters
+Category: Boundary
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:09.592Z
+Result: Pass
+POST /admin/users with name lengths 1 and 100: HTTP 302/302; stored max length 100
+
+Supplemental boundary retest:
+empty name HTTP 400; one character HTTP 302; 100 characters HTTP 302
+
+The first PowerShell-piped special-text check transcoded ñ to a replacement character. Correct UTF-8 verification of a name with U+00F1, apostrophe, and surrounding spaces is in unicode-boundary-retest.txt.

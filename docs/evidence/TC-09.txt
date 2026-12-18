@@ -1,0 +1,7 @@
+Activity 1 evidence ? TC-09
+Title: Student dashboards show only their own linked records
+Category: Security
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:08.555Z
+Result: Pass
+GET /student/dashboard as Riley and Casey: Riley HTTP 200: only Riley item; Casey HTTP 200: only Casey item

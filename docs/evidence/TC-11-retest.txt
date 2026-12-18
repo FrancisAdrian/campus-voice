@@ -1,0 +1,7 @@
+Activity 1 evidence - TC-11 retest
+Requirement: CI3 FR-6, FR-7, FR-9; UC-5
+Environment: local Express app, disposable SQLite database, integrated browser
+Result: Pass after DEF-002 fix
+Original TC-11 evidence showed the admin dashboard displaying Safety and Facilities. CI3 UC-5 requires an administrator opening a Guidance item to receive 403, so the case was corrected.
+Retest: Admin dashboard displayed the Facilities/general item and excluded both Safety items. Guidance dashboard displayed only its Safety items.
+See TC-33.txt for direct-detail and response denial checks.

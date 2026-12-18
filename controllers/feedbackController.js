@@ -10,7 +10,14 @@ exports.form = (req, res) => res.render('submit', { errors: [], v: {}, CATEGORIE
 
 exports.submit = (req, res) => {
   const b = req.body;
-  const v = { type: b.type, category: b.category, subject: (b.subject || '').trim(), message: (b.message || '').trim(), urgency: b.urgency, anonymous: !!b.anonymous };
+  const v = {
+    type: typeof b.type === 'string' ? b.type : '',
+    category: typeof b.category === 'string' ? b.category : '',
+    subject: typeof b.subject === 'string' ? b.subject.trim() : '',
+    message: typeof b.message === 'string' ? b.message.trim() : '',
+    urgency: typeof b.urgency === 'string' ? b.urgency : '',
+    anonymous: !!b.anonymous
+  };
   const errors = [];
   if (!v.category || !v.subject || !v.message) errors.push('Please fill in all required fields.');
   if (v.category && !CATEGORIES.includes(v.category)) errors.push('Choose a category from the list.');
@@ -27,7 +34,7 @@ exports.submit = (req, res) => {
 };
 
 exports.trackForm = (req, res) => {
-  const code = (req.query.code || '').trim().toUpperCase();
+  const code = typeof req.query.code === 'string' ? req.query.code.trim().toUpperCase() : '';
   if (!code) return res.render('track', { item: null, searched: false, code: '' });
   const item = Feedback.findByCode(code);
   res.render('track', { item, searched: true, code });

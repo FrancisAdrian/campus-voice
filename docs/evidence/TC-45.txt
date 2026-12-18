@@ -1,0 +1,6 @@
+Activity 1 evidence - TC-45
+Requirement: CI3 FR-8; UC-4
+Environment: local Express app, disposable SQLite database
+Admin POST to the general Facilities item's `/admin/feedback/{id}/respond` with action `review` returned HTTP 302 to `/admin/dashboard`.
+Public tracking returned HTTP 200 and displayed status `In Review` plus the exact reply `General item is being reviewed.`
+Result: Pass.

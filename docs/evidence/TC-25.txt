@@ -1,0 +1,11 @@
+Activity 1 evidence ? TC-25
+Title: Password minimum, Unicode, apostrophe, and spaces are handled exactly
+Category: Boundary
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:10.050Z
+Result: Pass
+POST password lengths 7 and 8; exact password with leading/trailing spaces and apostrophe: 7 chars HTTP 400; 8 chars HTTP 302; spaced password HTTP 302; exact login HTTP 302
+
+Supplemental boundary retest:
+password lengths 0/1/7/8: HTTP 400/400/400/302; apostrophe/spaces password HTTP 302; exact login HTTP 302.
+Unicode password verification using percent-encoded UTF-8 (U+00F1) is in unicode-boundary-retest.txt.

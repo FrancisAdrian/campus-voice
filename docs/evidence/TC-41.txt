@@ -1,0 +1,7 @@
+Activity 1 evidence - TC-41
+Requirement: CI3 FR-5, FR-6, FR-11; UC-6
+Environment: local Express app, disposable SQLite database, integrated browser
+Created `ci3-reactivate@example.test` as a student, deactivated it, then reactivated it.
+Observed account status: Active -> Inactive -> Active.
+Login with the reactivated account redirected to /student/dashboard.
+Result: Pass.

@@ -1,0 +1,7 @@
+Activity 1 evidence ? TC-03
+Title: Incorrect password does not create an authenticated session
+Category: Negative
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:08.242Z
+Result: Pass
+POST /login with known account and wrong password: HTTP 401; authentication refused

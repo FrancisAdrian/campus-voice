@@ -1,0 +1,10 @@
+Activity 1 evidence ? TC-24
+Title: 101-character account name is rejected and retained
+Category: Negative
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:09.605Z
+Result: Pass
+POST /admin/users with name length 101: HTTP 400; validation message and typed name retained
+
+Supplemental boundary retest:
+same initial test data (101 N characters, longname@example.test): HTTP 400; name retained; account count 0

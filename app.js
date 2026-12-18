@@ -1,4 +1,8 @@
 require('dotenv').config();
+const sessionSecret = process.env.SESSION_SECRET;
+if (!sessionSecret) {
+  throw new Error('SESSION_SECRET must be set in the environment or an ignored .env file.');
+}
 const express = require('express');
 const session = require('express-session');
 const path = require('path');
@@ -11,7 +15,7 @@ app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use(session({
-  secret: process.env.SESSION_SECRET || 'dev-only-secret',
+  secret: sessionSecret,
   resave: false,
   saveUninitialized: false,
   rolling: true, // timeout counts from last activity

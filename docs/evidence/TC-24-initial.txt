@@ -1,0 +1,9 @@
+Activity 1 evidence — TC-24 initial run
+Title: 101-character account name is rejected and retained
+Executed: 2026-12-18, before the fix, local disposable SQLite database
+Request: POST /admin/users as an authenticated admin
+Invented data: name = 101 N characters; email = longname@example.test; role = student; password = TestPass123
+Actual: HTTP 302 redirect; the account was accepted.
+Expected: HTTP 400; show "Name is too long (max 100 characters)." and retain the entered name.
+Result: Fail — defect DEF-001.
+The follow-up run after the server-side length check is recorded in TC-24.txt.
