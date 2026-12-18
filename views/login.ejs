@@ -1,6 +1,7 @@
 <%- include('partials/header', {title:'Log in'}) %>
 <h1>Log in</h1>
 <form class="card" method="post" action="/login" style="max-width:420px" data-validate novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
   <div class="error client-error" hidden>Please fill in all required fields.</div>
   <% if (error) { %><div class="error" role="alert"><%= error %></div><% } %>
   <label for="email">Email</label>

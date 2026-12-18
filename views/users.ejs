@@ -7,6 +7,7 @@
     <div class="error" role="alert"><% errors.forEach(function(error){ %><div><%= error %></div><% }) %></div>
   <% } %>
   <form method="post" action="/admin/users" class="row">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
     <div><label for="name">Name</label><input id="name" name="name" value="<%= v.name || '' %>" required maxlength="100"></div>
     <div><label for="email">Email</label><input id="email" name="email" type="email" value="<%= v.email || '' %>" required autocomplete="off"></div>
     <div><label for="role">Role</label>
@@ -36,6 +37,7 @@
               <span class="hint">You cannot deactivate your own account</span>
             <% } else { %>
               <form method="post" action="/admin/users/<%= account.id %>/toggle">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                 <button class="btn secondary" type="submit"><%= account.is_active ? 'Deactivate' : 'Activate' %></button>
               </form>
             <% } %>

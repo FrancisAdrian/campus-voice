@@ -37,6 +37,7 @@ The app is designed for a simple and practical workflow:
 ```text
 campus-voice/
 ├── app.js
+├── server.js
 ├── config/
 │   └── db.js
 ├── controllers/
@@ -44,7 +45,10 @@ campus-voice/
 │   ├── authController.js
 │   └── feedbackController.js
 ├── middleware/
-│   └── auth.js
+│   ├── auth.js
+│   └── csrf.js
+├── lib/
+│   └── feedbackValidation.js
 ├── models/
 │   ├── feedbackModel.js
 │   └── userModel.js
@@ -73,6 +77,12 @@ campus-voice/
 │   └── partials/
 |       ├── footer.ejs
 |       └── header.ejs
+├── tests/
+│   ├── feedbackValidation.test.js
+│   ├── routes.test.js
+│   └── setup/
+│       └── reset-test-db.js
+├── vitest.config.js
 ├── campus.db
 ├── package.json
 ├── LICENSE
@@ -88,10 +98,12 @@ campus-voice/
 
 ## Getting Started
 
+Use Node.js 20 or later.
+
 1. Install dependencies:
 
 ```bash
-npm install
+npm ci
 ```
 
 2. Start the application in development mode (restarts when files change):
@@ -158,6 +170,17 @@ Use the demo account for each role to test its workflows:
 - Anonymous submissions are not linked to the submitter's account and store the date only; use their tracking code to check status.
 
 The database and demo accounts are initialized automatically the first time the app starts with an empty database. Existing database contents are preserved.
+
+## Automated tests
+
+The test suite uses Vitest and Supertest with a separate SQLite database; MySQL is not required for this application. The setup refuses to reset any database except `.test-data/campus-voice.test.db`.
+
+```powershell
+Copy-Item .env.test.example .env.test
+npm test -- --reporter=verbose
+```
+
+The database is reset and seeded before every test run. Tests cover validation boundaries, login/session behavior, CSRF protection, role access, feedback ownership, and valid/invalid submissions. `.env.test` and the test database are ignored by Git.
 
 ## Notes
 

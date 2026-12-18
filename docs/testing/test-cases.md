@@ -123,4 +123,8 @@ There are no numeric form fields in the current app. Numeric feedback IDs are ro
 
 47 cases were traced to CI3 and executed against disposable SQLite databases or the integrated browser: **45 passed and 2 are partial**. TC-38 measured localhost response time but did not simulate mobile data; TC-42 verified persistence after restart, but not availability during school hours. TC-11's original admin-all-assignments result conflicted with UC-5 and was corrected/retested (DEF-002). CI3 trace review also exposed missing High-urgency ordering, anonymous timestamp precision, and report metrics (DEF-003–DEF-005); each was fixed and verified. TC-24's initial 302 failure is retained beside its passing retest (DEF-001).
 
+## Activity 2 automated-test relation
+
+`tests/feedbackValidation.test.js` automates the subject/message boundaries and allow-list validation from TC-18, TC-20, TC-30, and TC-31. `tests/routes.test.js` covers four-role login, named and anonymous submissions, student ownership isolation, admin/Guidance scope, CSRF refusal, and the health endpoint; these behaviors correspond to TC-01, TC-05–TC-06, TC-09–TC-12, TC-33, and TC-35. The Activity 1 evidence records the earlier direct-render HTTP 200 after submission. Activity 2 changes this to Post/Redirect/Get (HTTP 303 followed by GET `/success`); the current behavior is verified in [test-run.txt](test-run.txt).
+
 The test runner and integrated browser are not a cold peer tester. A group member should still run at least one case independently before this document is submitted as a group lab.

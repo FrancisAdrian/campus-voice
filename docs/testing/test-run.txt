@@ -1,0 +1,92 @@
+Campus Voice Activity 2 test run
+Node: v26.15.0
+Command: npm test -- --reporter=verbose
+Database: .test-data/campus-voice.test.db (reset and reseeded by Vitest global setup before each run)
+Runtime: Vitest 4.1.12; existing better-sqlite3 13.2.0 module; tests run sequentially. The lockfile resolves better-sqlite3 11.10.0 for Node 20-compatible installs.
+
+RUN 1
+
+> campus-voice@1.0.0 test
+> vitest run --reporter=verbose
+
+
+ RUN  v4.1.12 C:/Projects/campus-voice
+
+Seeded demo accounts (password: password123)
+ ✓ tests/routes.test.js > Campus Voice routes > GET /health reports ok 9ms
+ ✓ tests/routes.test.js > Campus Voice routes > redirects an anonymous visitor away from the student dashboard 5ms
+ ✓ tests/routes.test.js > Campus Voice routes > lets a student see their own submission 9ms
+ ✓ tests/routes.test.js > Campus Voice routes > does not expose another student’s submission 8ms
+ ✓ tests/routes.test.js > Campus Voice routes > refuses a student access to the admin dashboard 8ms
+ ✓ tests/routes.test.js > Campus Voice routes > refuses an admin access to a Guidance-only feedback item 8ms
+ ✓ tests/routes.test.js > Campus Voice routes > lets Guidance open a Safety item assigned to its queue 101ms
+ ✓ tests/routes.test.js > Campus Voice routes > lets a teacher use the student submissions dashboard 8ms
+ ✓ tests/routes.test.js > Campus Voice routes > rejects an invalid submission and retains the typed subject 17ms
+ ✓ tests/routes.test.js > Campus Voice routes > rejects an overlong message and retains the typed text 17ms
+ ✓ tests/routes.test.js > Campus Voice routes > redirects after a valid submission and renders the success page on GET 24ms
+ ✓ tests/routes.test.js > Campus Voice routes > refuses a POST without a valid CSRF token 7ms
+ ✓ tests/routes.test.js > Campus Voice routes > keeps anonymous submissions unowned and date-only 13ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > accepts a valid feedback submission 4ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > trims text fields before returning their values 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > rejects an unknown category 1ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > rejects an unknown feedback type 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > rejects an unknown urgency 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > rejects missing required fields 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > validates message length: empty after trimming 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > validates message length: one character (minimum) 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > validates message length: 2000 characters (maximum) 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > validates message length: 2001 characters (above maximum) 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > validates subject length: 100 characters (maximum) 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > validates subject length: 101 characters (above maximum) 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > handles a missing or non-object body without throwing 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > accepts Unicode and apostrophes in text fields 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > sets anonymous only for the checked form value 0ms
+
+ Test Files  2 passed (2)
+      Tests  28 passed (28)
+   Start at  12:31:13
+   Duration  3.67s (transform 34ms, setup 0ms, import 952ms, tests 1.09s, environment 0ms)
+
+
+RUN 2
+
+> campus-voice@1.0.0 test
+> vitest run --reporter=verbose
+
+
+ RUN  v4.1.12 C:/Projects/campus-voice
+
+Seeded demo accounts (password: password123)
+ ✓ tests/routes.test.js > Campus Voice routes > GET /health reports ok 10ms
+ ✓ tests/routes.test.js > Campus Voice routes > redirects an anonymous visitor away from the student dashboard 5ms
+ ✓ tests/routes.test.js > Campus Voice routes > lets a student see their own submission 9ms
+ ✓ tests/routes.test.js > Campus Voice routes > does not expose another student’s submission 9ms
+ ✓ tests/routes.test.js > Campus Voice routes > refuses a student access to the admin dashboard 10ms
+ ✓ tests/routes.test.js > Campus Voice routes > refuses an admin access to a Guidance-only feedback item 13ms
+ ✓ tests/routes.test.js > Campus Voice routes > lets Guidance open a Safety item assigned to its queue 269ms
+ ✓ tests/routes.test.js > Campus Voice routes > lets a teacher use the student submissions dashboard 9ms
+ ✓ tests/routes.test.js > Campus Voice routes > rejects an invalid submission and retains the typed subject 19ms
+ ✓ tests/routes.test.js > Campus Voice routes > rejects an overlong message and retains the typed text 21ms
+ ✓ tests/routes.test.js > Campus Voice routes > redirects after a valid submission and renders the success page on GET 31ms
+ ✓ tests/routes.test.js > Campus Voice routes > refuses a POST without a valid CSRF token 9ms
+ ✓ tests/routes.test.js > Campus Voice routes > keeps anonymous submissions unowned and date-only 17ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > accepts a valid feedback submission 4ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > trims text fields before returning their values 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > rejects an unknown category 1ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > rejects an unknown feedback type 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > rejects an unknown urgency 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > rejects missing required fields 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > validates message length: empty after trimming 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > validates message length: one character (minimum) 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > validates message length: 2000 characters (maximum) 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > validates message length: 2001 characters (above maximum) 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > validates subject length: 100 characters (maximum) 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > validates subject length: 101 characters (above maximum) 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > handles a missing or non-object body without throwing 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > accepts Unicode and apostrophes in text fields 0ms
+ ✓ tests/feedbackValidation.test.js > validateFeedback > sets anonymous only for the checked form value 0ms
+
+ Test Files  2 passed (2)
+      Tests  28 passed (28)
+   Start at  12:31:19
+   Duration  3.99s (transform 39ms, setup 0ms, import 666ms, tests 1.78s, environment 0ms)
