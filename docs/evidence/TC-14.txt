@@ -1,0 +1,7 @@
+Activity 1 evidence ? TC-14
+Title: Admin resolves feedback and creates audit entries
+Category: Functional
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:08.723Z
+Result: Pass
+POST admin resolve for feedback id=5: HTTP 302; status Resolved; resolved_at set; audit entry count 1

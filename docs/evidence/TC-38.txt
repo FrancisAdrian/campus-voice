@@ -1,0 +1,6 @@
+Activity 1 evidence - TC-38
+Requirement: CI3 NFR-1
+Environment: localhost:3210, Node fetch, disposable SQLite database
+Measurement: 10 GET requests to /submit; average 6.0 ms; maximum 7.6 ms.
+Result: local requests were below 3 seconds. This does not verify standard mobile-data performance because no mobile network shaping or remote deployment was available.
+Status: Partial; repeat on a standard mobile connection before claiming full NFR-1 compliance.

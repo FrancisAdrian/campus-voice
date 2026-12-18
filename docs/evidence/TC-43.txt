@@ -1,0 +1,6 @@
+Activity 1 evidence - TC-43
+Requirement: CI3 NFR-8
+App was started from a directory without .env and with SESSION_SECRET removed: process exited with code 1 and the explicit `SESSION_SECRET must be set` message.
+The local validation server started successfully when SESSION_SECRET was supplied through its environment.
+.gitignore contains `.env` and `.env.*` ignore rules, with `.env.example` explicitly allowed. `git ls-files` on the cloned GitHub main branch found no tracked `.env` or `.env.*` files.
+Result: Pass on the tested main branch; recheck the feature branch after publication.

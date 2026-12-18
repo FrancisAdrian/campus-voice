@@ -1,0 +1,7 @@
+Activity 1 evidence ? TC-32
+Title: Feedback ID route accepts an existing ID and denies invalid/nonexistent IDs
+Category: Boundary
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:19:42.027Z
+Result: Pass
+Admin valid id 1: HTTP 200; admin id abc: HTTP 403; admin id 999999999: HTTP 403; Guidance id abc: HTTP 403

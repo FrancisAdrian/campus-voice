@@ -1,0 +1,11 @@
+Activity 1 evidence ? TC-26
+Title: Email accepts Unicode/apostrophe local part after trimming
+Category: Boundary
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:10.400Z
+Result: Pass
+POST account email with surrounding spaces and apostrophe: create HTTP 302; case-normalized login HTTP 302
+
+Supplemental boundary retest:
+one-character email x HTTP 400; shortest regex-valid test a@b.c HTTP 302
+Unicode local-part verification using percent-encoded UTF-8 (U+00F1) is in unicode-boundary-retest.txt.

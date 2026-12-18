@@ -1,0 +1,7 @@
+Activity 1 evidence - TC-40
+Requirement: CI3 NFR-2
+Environment: disposable SQLite database and localhost:3210
+All four seeded hashes and the admin-created `ci3-reactivate@example.test` hash reported bcrypt cost 10.
+Admin login returned HTTP 302 and a session cookie expiring in 1,799 seconds at inspection; app config uses rolling sessions with a 30-minute max age.
+Search value `O'Brien' OR 1=1 --` returned HTTP 200 with no rows, demonstrating it was treated as a literal query value.
+The full 30-minute idle interval was not waited; session timeout behavior was verified from rolling-cookie configuration and expiry.

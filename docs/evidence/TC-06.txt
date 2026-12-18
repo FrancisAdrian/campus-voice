@@ -1,0 +1,7 @@
+Activity 1 evidence ? TC-06
+Title: Anonymous feedback remains unlinked even when signed in
+Category: Functional
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:08.407Z
+Result: Pass
+POST /submit (signed in with anonymous=on): HTTP 200; code CV-0BAA329F; user_id is NULL

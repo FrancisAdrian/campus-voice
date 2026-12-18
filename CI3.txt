@@ -1,0 +1,177 @@
+Requirements Document
+School Feedback and Suggestion System (Campus Voice)
+Midterm Project: Campus System, Round 1 · Node.js and Express Web Application
+
+GitHub repository https://github.com/FrancisAdrian/campus-voice
+Date October 24, 2026
+
+1. Project Overview
+System name: School Feedback and Suggestion System (Campus Voice)
+Problem being addressed: Feedback from students and faculty gets lost in group chats, physical suggestion boxes and email threads. Students feel unheard, and school offices cannot track concerns across many channels.
+Target users: Students, teachers, administrators, office staff and guidance counselors.
+Main purpose: To give the campus community one secure, trackable place to send feedback and suggestions, and to see what the school did about them.
+
+2. Users and Stakeholders
+2.1 Users
+User                            What they do in the system
+Student                         Sends feedback or suggestions (named or anonymous), tracks submissions with a code, views their own submission history.
+Teacher                         Sends feedback or suggestions and tracks them. Same access as a student.
+Administrator / Office staff    Reviews all general feedback, filters it, replies, marks it as resolved, views reports and manages staff accounts.
+Guidance counselor              Receives and handles safety and well-being concerns only. Views reports for those concerns.
+Anonymous visitor               Sends feedback and tracks a submission without logging in.
+
+2.2 Stakeholders
+Stakeholder                     Interest in the system
+Student Council                 Promotes the system and makes sure student voices are heard.
+School President / Principal    Uses reports to make policy and improvement decisions.
+IT Support                      Maintains the server and database.
+Parents / Guardians             Benefit from safer and more responsive school services.
+Accreditors                     Check that the school responds to community feedback.
+
+3. Functional Requirements
+ID      Requirement                                                                                                                                             Priority
+FR-1    The system shall let any visitor submit feedback or a suggestion with a type, category, subject, message and urgency.                                   High
+FR-2    The system shall let the sender choose to submit anonymously. Anonymous submissions shall not be linked to a user account.                              High
+FR-3    The system shall generate a unique tracking code for every submission and show it after submitting.                                                     High
+FR-4    The system shall let anyone look up a submission's status and the school's reply by entering the tracking code.                                         High
+FR-5    The system shall let students, teachers, administrators and guidance counselors log in and log out using an email and password.                         High
+FR-6    The system shall restrict pages by role and block direct URL access to pages the user is not allowed to open.                                           High
+FR-7    The system shall let administrators view all general feedback and filter it by category, status and keyword.                                            High
+FR-8    The system shall let administrators write a reply and mark feedback as In Review or Resolved.                                                           High
+FR-9    The system shall route feedback in the Safety and Bullying / Well-being categories only to the Guidance dashboard.                                      High
+FR-10   The system shall show summary reports: total received, pending, in review, resolved, resolution rate, average days to resolve and counts bycategory.    Medium
+FR-11   The system shall let administrators add staff accounts with a role and deactivate or reactivate accounts.                                               Medium
+FR-12   The system shall show logged-in students and teachers a list of their own named submissions.                                                            Medium
+FR-13   The system shall record views and status changes of feedback in an audit log.                                                                           Medium
+FR-14   The system shall offer a light and dark display mode that is remembered between visits.                                                                 Low
+
+4. Non-Functional Requirements
+ID      Category        Requirement
+NFR-1   Performance     Pages shall load within 3 seconds on a standard mobile data connection.
+NFR-2   Security        Passwords shall be hashed with bcrypt (10 salt rounds). Sessions shall expire after 30 minutes of inactivity. Database queries shall use parameterized statements.
+NFR-3   Security        All user input shall be validated on the server, and output shall be escaped to prevent cross-site scripting.
+NFR-4   Privacy         Anonymous submissions shall not store a user ID or IP address, and shall store the date only, not a precise timestamp.
+NFR-5   Accessibility   Forms shall use proper labels, status shall be shown with text and not color alone, keyboard focus shall be visible, and text shall have sufficient contrast in both themes.
+NFR-6   Usability       Pages shall be responsive on phones, tablets and desktops. Error messages shall explain what went wrong and how to fix it.
+NFR-7   Reliability     Saved data shall persist after the server restarts. The system shall be available during school hours (7:00 AM to 7:00 PM).
+NFR-8   Maintainability The code shall follow a clear structure (routes, controllers, models, middleware, views, config), and secrets shall be kept in an environment file that is not committed.
+
+5. Use Cases
+UC-1: Submit Anonymous Feedback
+Item Description
+Actor Student, teacher or visitor
+Precondition The user is on the Send Feedback page.
+Expected result The feedback is saved with status Pending, and the sender sees the tracking code.
+
+Alternate flow If a required field is empty or too long, the system shows an error, keeps the typed values and saves nothing.
+
+Main flow
+1. The user chooses a type (Feedback or Suggestion), a category and an urgency level.
+2. The user types a subject and a message.
+3. The user ticks "Submit anonymously".
+4. The user clicks Send.
+5. The system validates the input, saves it without a user ID, and shows a tracking code.
+
+UC-2: Track a Submission
+Item Description
+Actor Any user
+Precondition The user has a tracking code.
+Expected result The user sees the current status (Pending, In Review or Resolved) and any reply.
+
+Alternate flow If the code does not exist, the system shows "Code not found" and reveals no data.
+
+Main flow
+
+1. The user opens the Track page.
+2. The user types the tracking code.
+3. The user clicks Check status.
+4. The system finds the submission and shows its subject, status and the school's reply.
+
+UC-3: Log In
+Item Description
+Actor Student, teacher, administrator or guidance counselor
+Precondition The user has an active account.
+Expected result The user is logged in, and the navigation bar shows their name and a Log out button.
+
+Alternate flow If the email format is wrong, a field is empty, the password is wrong or the account is inactive, the system shows an error and creates no session.
+
+Main flow
+1. The user opens the Login page.
+2. The user enters email and password.
+3. The system checks the email format and compares the password with the stored hash.
+4. The system creates a session and redirects the user to the page for their role.
+
+UC-4: Respond to Feedback
+Item Description
+Actor Administrator
+Precondition The administrator is logged in and on the Admin Dashboard.
+Expected result The reply and new status are stored, and the sender can see them with the tracking code.
+
+Alternate flow If the reply is empty or too long, the system shows an error and changes nothing. A student who opens this page directly gets a 403 error.
+
+Main flow
+1. The administrator filters or browses the list of feedback.
+2. The administrator opens a feedback item.
+3. The administrator types a reply.
+4. The administrator clicks Save as In Review or Mark as Resolved.
+5. The system saves the reply, updates the status and records the action in the audit log.
+
+UC-5: Handle a Safety Concern
+Item Description
+Actor Guidance counselor
+Precondition The guidance counselor is logged in, and a sender has submitted feedback in the Safety or Bullying / Well-being category.
+
+Expected result The concern is handled only by the Guidance role, and the sender can see the reply by tracking code.
+
+Alternate flow An administrator who opens a Guidance item gets a 403 error.
+Main flow
+1. The system saves the feedback and assigns it to Guidance automatically.
+2. The guidance counselor opens the Guidance Dashboard and sees the item at the top if its urgency is High.
+3. The counselor reads it and writes a reply.
+4. The counselor marks it Resolved.
+
+UC-6: Add a Staff Account
+Item Description
+Actor Administrator
+Precondition The administrator is logged in and on the User Management page.
+Expected result The new account appears in the user list and can log in.
+
+Alternate flow If the email already exists or the password is weak, the system shows a specific error and creates nothing.
+
+Main flow
+1. The administrator enters name, email, password and role.
+2. The system checks required fields, email format, password rules and duplicate email.
+3. The system hashes the password and saves the account.
+
+6. Role Permissions
+Page                                Visitor     Student / Teacher   Admin   Guidance
+Send feedback, Track submission     Yes         Yes                 Yes     Yes
+My submissions                      No          Yes                 No      No
+Admin dashboard and details         No          No                  Yes     No
+Guidance dashboard and details      No          No                  No      Yes
+User management                     No          No                  Yes     No
+Reports                             No          No                  Yes     Yes (Guidance items only)
+
+7. Data Stored
+Table       Main fields
+users       id, name, email, password_hash, role, is_active
+feedback    id, tracking_code, user_id (empty if anonymous), type, category, subject, message, urgency, status, assigned_to, response, responded_by, created_at, resolved_at
+audit_log   id, user_id, action, feedback_id, at
+
+8. Input Validation Rules
+
+Field                       Rule
+Category, subject, message  Required. Category must be from the allowed list.
+Subject / Message length    Subject at most 100 characters. Message at most 2000 characters.
+Type, urgency, role         Must match an allowed value (Feedback or Suggestion; Low, Medium or High; student, teacher, admin or guidance).
+Email                       Must match a valid email format. Must be unique when creating an account.
+Password                    At least 8 characters with at least one letter and one number.
+Reply                       Required, at most 2000 characters.
+Tracking code               Generated by the server and checked for duplicates before saving.
+
+9. Technology Stack
+• Backend: Node.js, Express.js
+• Frontend: EJS templates, HTML, CSS, JavaScript
+• Database: SQLite (better-sqlite3)
+• Security: express-session, bcrypt, dotenv
+• Version control: Git and GitHub (feature branches, Pull Requests, peer review, Issues and Project board)

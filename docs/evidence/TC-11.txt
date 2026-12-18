@@ -1,0 +1,7 @@
+Activity 1 evidence ? TC-11
+Title: Admin sees all assignments; Guidance sees only its assigned queue
+Category: Security
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:08.651Z
+Result: Pass
+GET admin and Guidance dashboards after creating Safety and Facilities records: admin HTTP 200: both displayed; Guidance HTTP 200: Safety displayed, Facilities excluded

@@ -1,0 +1,59 @@
+<%- include('partials/header', {title: scope === 'guidance' ? 'Guidance dashboard' : 'Admin dashboard'}) %>
+<h1><%= scope === 'guidance' ? 'Guidance dashboard' : 'Admin dashboard' %></h1>
+
+<section class="stats" aria-label="Feedback summary">
+  <div class="card stat"><span class="hint">Total</span><b><%= stats.total %></b></div>
+  <div class="card stat"><span class="hint">Pending</span><b><%= stats.pending %></b></div>
+  <div class="card stat"><span class="hint">In review</span><b><%= stats.inReview %></b></div>
+  <div class="card stat"><span class="hint">Resolved</span><b><%= stats.resolved %></b></div>
+</section>
+
+<form class="card row" method="get" action="<%= scope === 'guidance' ? '/guidance/dashboard' : '/admin/dashboard' %>">
+  <div>
+    <label for="category">Category</label>
+    <select id="category" name="category">
+      <option value="">All categories</option>
+      <% CATEGORIES.forEach(function(category){ %>
+        <option value="<%= category %>" <%= f.category === category ? 'selected' : '' %>><%= category %></option>
+      <% }) %>
+    </select>
+  </div>
+  <div>
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="">All statuses</option>
+      <% ['Pending', 'In Review', 'Resolved'].forEach(function(status){ %>
+        <option value="<%= status %>" <%= f.status === status ? 'selected' : '' %>><%= status %></option>
+      <% }) %>
+    </select>
+  </div>
+  <div>
+    <label for="q">Search</label>
+    <input id="q" name="q" type="search" value="<%= f.q %>" placeholder="Subject, message, or code">
+  </div>
+  <div><button class="btn" type="submit">Apply filters</button> <a class="btn secondary" href="<%= scope === 'guidance' ? '/guidance/dashboard' : '/admin/dashboard' %>">Clear</a></div>
+</form>
+
+<h2>Submissions</h2>
+<% if (!items.length) { %>
+  <p class="card hint">No submissions match these filters.</p>
+<% } else { %>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Subject</th><th>Category</th><th>Status</th><th>Urgency</th><th>Submitted</th><th></th></tr></thead>
+      <tbody>
+        <% items.forEach(function(item){ %>
+          <tr>
+            <td><strong><%= item.subject %></strong><br><span class="hint"><%= item.type %> · <%= item.tracking_code %></span></td>
+            <td><%= item.category %></td>
+            <td><span class="badge"><%= item.status %></span></td>
+            <td><%= item.urgency %></td>
+            <td><%= item.created_at.slice(0, 10) %></td>
+            <td><a href="<%= scope === 'guidance' ? '/guidance' : '/admin' %>/feedback/<%= item.id %>">Open</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+<%- include('partials/footer') %>

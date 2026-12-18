@@ -1,0 +1,10 @@
+Activity 1 evidence ? TC-31
+Title: Tampered select values are rejected
+Category: Negative
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:19:41.962Z
+Result: Pass
+type=InvalidType: HTTP 400, explicit validation error
+category=InvalidCategory: HTTP 400, explicit validation error
+urgency=Critical: HTTP 400, explicit validation error
+role=superuser: HTTP 400; feedback count unchanged at 0

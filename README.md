@@ -5,9 +5,9 @@ Campus Voice is a school feedback and suggestion management system built for a c
 The app is designed for a simple and practical workflow:
 - Students can submit feedback anonymously or as themselves.
 - Staff members log in by role.
-- Admins manage users and review all submissions.
+- Admins manage users and review general submissions.
 - Guidance staff handle safety and well-being related issues.
-- Reports and dashboard summaries help monitor campus concerns.
+- Reports and dashboard summaries include resolution rate and average resolution time.
 
 ## Features
 
@@ -21,7 +21,7 @@ The app is designed for a simple and practical workflow:
 - Response and resolution workflow for staff
 - User management with active/inactive toggling
 - Audit log for actions taken on feedback items
-- Summary reports by category and status
+- Summary reports by category/status, resolution rate, and average days to resolve
 
 ## Tech Stack
 
@@ -50,7 +50,9 @@ campus-voice/
 │   └── userModel.js
 ├── public/
 │   ├── css/
+|   |   └── style.css
 │   └── js/
+|       └── theme.js
 ├── routes/
 │   ├── adminRoutes.js
 │   ├── authRoutes.js
@@ -69,6 +71,8 @@ campus-voice/
 │   ├── track.ejs
 │   ├── users.ejs
 │   └── partials/
+|       ├── footer.ejs
+|       └── header.ejs
 ├── campus.db
 ├── package.json
 ├── LICENSE
@@ -79,8 +83,8 @@ campus-voice/
 
 - Student: can submit feedback and view their own submissions
 - Teacher: same general access as student in the app workflow
-- Admin: manages users and reviews all campus feedback
-- Guidance: reviews safety and well-being concerns assigned to that role
+- Admin: manages users and reviews general feedback
+- Guidance: exclusively reviews safety and bullying/well-being concerns assigned to that role
 
 ## Getting Started
 
@@ -90,11 +94,13 @@ campus-voice/
 npm install
 ```
 
-2. Start the application:
+2. Start the application in development mode (restarts when files change):
 
 ```bash
-npm start
+npm run dev
 ```
+
+For a normal start without file watching, use `npm start`.
 
 3. Open the app in your browser:
 
@@ -104,13 +110,21 @@ http://localhost:3000
 
 ## Environment Setup
 
-The app will run with default settings, but you may optionally create a `.env` file with values such as:
+Set a private session secret before starting the app. Generate a random value:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Create an ignored `.env` file in the project root and paste the generated value:
 
 ```env
-SESSION_SECRET=your-secret-key
+SESSION_SECRET=paste-generated-value-here
 PORT=3000
 DB_FILE=campus.db
 ```
+
+The app refuses to start without `SESSION_SECRET`. `.env` is ignored by `.gitignore`; do not commit it.
 
 ## Demo Accounts
 
@@ -127,17 +141,40 @@ The database seeds demo accounts automatically on first run. You can use the fol
 - `/submit` - Submit feedback or suggestion
 - `/track` - Track a submission by code
 - `/login` - Staff login
+- `/student/dashboard` - Student and teacher submissions
 - `/admin/dashboard` - Admin dashboard
 - `/guidance/dashboard` - Guidance dashboard
 - `/admin/users` - Manage users
 - `/reports` - Reports overview
 
+## Testing the roles locally
+
+Use the demo account for each role to test its workflows:
+
+- Student and teacher: submit named feedback, then view it under **My submissions**.
+- Admin: review general submissions, filter by category/status/keyword, reply or resolve items, manage user accounts, and view reports.
+- Guidance: review safety and well-being submissions assigned to Guidance, reply or resolve them, and view role-scoped reports.
+- High-urgency Guidance items appear first. Admins receive 403 when opening or responding to Guidance-only items.
+- Anonymous submissions are not linked to the submitter's account and store the date only; use their tracking code to check status.
+
+The database and demo accounts are initialized automatically the first time the app starts with an empty database. Existing database contents are preserved.
+
 ## Notes
 
 - Feedback categories include academics, facilities, safety, bullying/well-being, teacher concerns, canteen, extracurriculars, and general suggestions.
 - Safety and well-being items are routed to guidance by default.
-- Anonymous submissions are stored without linking a user ID to protect identity.
+- Anonymous submissions store neither a user ID nor an IP address, and their creation date is stored without a precise time.
 - The app uses SQLite with WAL mode for persistent local data storage.
+
+## Activity 1 known issues and handoff
+
+- DEF-001 through DEF-005 were fixed locally and retested; see the test matrix and defect log.
+- NFR-1 was measured only on localhost, not a standard mobile-data connection. NFR-7 school-hours availability requires a hosted environment and remains unverified.
+- The AI-assisted development log was reconstructed from the available conversation and needs group confirmation.
+- Have a group member perform a cold peer review before submission.
+- The H-01–H-15 deferrals in [triage.md](docs/testing/triage.md) belong to the handout's separate Campus Document Request System scenario, not this application.
+
+Activity 1 deliverables: [test cases](docs/testing/test-cases.md), [defect log](docs/testing/defect-log.md), [triage](docs/testing/triage.md), [AI-assisted development log](docs/AI-assisted-development-log.md), and [evidence](docs/evidence/).
 
 ## License
 

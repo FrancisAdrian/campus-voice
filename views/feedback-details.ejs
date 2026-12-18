@@ -1,0 +1,23 @@
+<%- include('partials/header', {title:'Feedback details'}) %>
+<p><a href="<%= base %>/dashboard">← Back to dashboard</a></p>
+<h1><%= item.subject %></h1>
+<p><span class="badge"><%= item.status %></span> <span class="hint"><%= item.category %> · <%= item.type %> · <%= item.urgency %></span></p>
+<p class="hint">Tracking code: <%= item.tracking_code %> · Submitted <%= item.created_at.slice(0, 10) %></p>
+<section class="card">
+  <h2 style="margin-top:0">Submission</h2>
+  <pre class="msg"><%= item.message %></pre>
+</section>
+
+<h2>Respond</h2>
+<form class="card" method="post" action="<%= base %>/feedback/<%= item.id %>/respond" data-validate novalidate>
+  <% if (error) { %><div class="error" role="alert"><%= error %></div><% } %>
+  <div class="error client-error" hidden>Please write a reply before saving.</div>
+  <label for="response">Reply shown to the person who submitted *</label>
+  <textarea id="response" name="response" maxlength="2000" required><%= formResponse %></textarea>
+  <p class="hint">Saving a reply marks this submission In Review. Resolve it when the issue is addressed.</p>
+  <p>
+    <button class="btn secondary" type="submit" name="action" value="review">Save reply</button>
+    <button class="btn" type="submit" name="action" value="resolve">Resolve</button>
+  </p>
+</form>
+<%- include('partials/footer') %>

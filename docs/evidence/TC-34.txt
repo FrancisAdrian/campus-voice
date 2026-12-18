@@ -1,0 +1,7 @@
+Activity 1 evidence - TC-34
+Requirement: CI3 FR-4, FR-9, FR-13; UC-5
+Environment: local Express app, disposable SQLite database, integrated browser
+Guidance queue: older High Safety item appeared above newer Low Safety item.
+Guidance opened CV-359A1A11, replied, and marked it Resolved. Public tracking showed Resolved and the reply.
+Database audit rows included both `viewed` and `set Resolved`.
+Result: Pass after DEF-003 ordering fix.

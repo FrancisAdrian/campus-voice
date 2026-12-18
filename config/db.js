@@ -38,6 +38,12 @@ CREATE TABLE IF NOT EXISTS audit_log (
 );
 `);
 
+db.prepare(`
+  UPDATE feedback
+  SET created_at = substr(created_at, 1, 10)
+  WHERE user_id IS NULL AND length(created_at) > 10
+`).run();
+
 if (db.prepare('SELECT COUNT(*) c FROM users').get().c === 0) {
   const ins = db.prepare('INSERT INTO users (name,email,password_hash,role) VALUES (?,?,?,?)');
   const hash = bcrypt.hashSync('password123', 10);

@@ -1,0 +1,7 @@
+Activity 1 evidence ? TC-13
+Title: Guidance reply changes status and appears in public tracking
+Category: Functional
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:08.716Z
+Result: Pass
+POST /guidance/feedback/4/respond then GET track: reply HTTP 302; status In Review and exact reply visible
