@@ -1,6 +1,7 @@
 <%- include('partials/header', {title:'Send feedback'}) %>
 <h1>Send feedback or a suggestion</h1>
 <form class="card" method="post" action="/submit" data-validate novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
   <div class="error client-error" hidden>Please fill in all required fields.</div>
   <% if (errors.length) { %><div class="error" role="alert"><% errors.forEach(function(e){ %><div><%= e %></div><% }) %></div><% } %>
   <div class="row">

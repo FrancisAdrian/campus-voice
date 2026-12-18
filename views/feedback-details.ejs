@@ -10,6 +10,7 @@
 
 <h2>Respond</h2>
 <form class="card" method="post" action="<%= base %>/feedback/<%= item.id %>/respond" data-validate novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
   <% if (error) { %><div class="error" role="alert"><%= error %></div><% } %>
   <div class="error client-error" hidden>Please write a reply before saving.</div>
   <label for="response">Reply shown to the person who submitted *</label>

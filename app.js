@@ -7,6 +7,7 @@ const express = require('express');
 const session = require('express-session');
 const path = require('path');
 require('./config/db'); // creates tables + seeds demo accounts
+const csrfProtection = require('./middleware/csrf');
 
 const app = express();
 app.set('view engine', 'ejs');
@@ -26,7 +27,9 @@ app.use((req, res, next) => {
   res.locals.user = req.session.userId ? { id: req.session.userId, name: req.session.name, role: req.session.role } : null;
   next();
 });
+app.use(csrfProtection);
 
+app.get('/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/', require('./routes/authRoutes'));
 app.use('/', require('./routes/feedbackRoutes'));
 app.use('/admin', require('./routes/adminRoutes'));
@@ -39,5 +42,4 @@ app.use((err, req, res, next) => {
   res.status(500).render('error', { code: 500, message: 'Something went wrong on our side.' });
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Campus Voice running at http://localhost:${PORT}`));
+module.exports = app;
