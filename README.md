@@ -103,7 +103,7 @@ Use Node.js 20 or later.
 1. Install dependencies:
 
 ```bash
-npm ci
+npm install
 ```
 
 2. Start the application in development mode (restarts when files change):
