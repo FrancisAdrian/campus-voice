@@ -1,0 +1,8 @@
+Activity 1 evidence ? TC-20
+Title: Feedback message accepts one and maximum 2,000 characters
+Category: Boundary
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:09.248Z
+Result: Pass
+POST /submit message length 1: HTTP 200; stored length 1
+POST /submit message length 2000: HTTP 200; stored length 2000

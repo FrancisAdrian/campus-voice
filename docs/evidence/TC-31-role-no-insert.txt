@@ -1,0 +1,9 @@
+TC-31 invalid role database verification
+POST /admin/users with valid name/email/password and role=superuser.
+HTTP 400; expected role validation message shown.
+User row count before/after:
+4
+ ->
+4
+. No account inserted.
+Disposable SQLite database; invented test data only.

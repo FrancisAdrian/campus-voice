@@ -1,91 +1,138 @@
-const db = require('../config/db');
 const crypto = require('crypto');
+const db = require('../config/db');
 
-const GUIDANCE_CATEGORIES = ['Safety', 'Bullying / Well-being'];
+const guidanceCategories = new Set(['safety', 'bullying / well-being']);
 
-async function newCode() {
-  let code;
-  do {
-    code = 'CV-' + crypto.randomBytes(4).toString('hex').toUpperCase();
-    const { rows } = await db.query('SELECT 1 FROM feedback WHERE tracking_code = $1', [code]);
-    if (!rows.length) return code;
-  } while (true);
-}
+const insertFeedback = db.prepare(`
+  INSERT INTO feedback
+    (tracking_code, user_id, type, category, subject, message, urgency, assigned_to, created_at)
+  VALUES
+    (@tracking_code, @user_id, @type, @category, @subject, @message, @urgency, @assigned_to, @created_at)
+`);
 
-exports.create = async ({ userId, type, category, subject, message, urgency }) => {
-  const code = await newCode();
-  const anon = !userId;
-  // anonymous rows store the date only (no precise timestamp, no IP, no user id)
-  const now = new Date().toISOString();
-  const createdAt = anon ? now.slice(0, 10) : now;
-  const assigned = GUIDANCE_CATEGORIES.includes(category) ? 'guidance' : 'admin';
-  await db.query(
-    `INSERT INTO feedback (tracking_code,user_id,type,category,subject,message,urgency,assigned_to,created_at)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-    [code, userId || null, type, category, subject, message, urgency, assigned, createdAt]
-  );
-  return code;
-};
+exports.create = ({ userId, type, category, subject, message, urgency }) => {
+  const assignedTo = guidanceCategories.has(category.toLowerCase()) ? 'guidance' : 'admin';
+  const timestamp = new Date().toISOString();
+  const createdAt = userId ? timestamp : timestamp.slice(0, 10);
 
-exports.findByCode = async (code) => {
-  const { rows } = await db.query('SELECT * FROM feedback WHERE tracking_code = $1', [code]);
-  return rows[0];
-};
-
-exports.findById = async (id) => {
-  const { rows } = await db.query(
-    `SELECT f.*, u.name AS sender FROM feedback f
-     LEFT JOIN users u ON u.id = f.user_id WHERE f.id = $1`,
-    [id]
-  );
-  return rows[0];
-};
-
-exports.byUser = async (uid) => {
-  const { rows } = await db.query('SELECT * FROM feedback WHERE user_id = $1 ORDER BY id DESC', [uid]);
-  return rows;
-};
-
-exports.list = async ({ assigned, category, status, q }) => {
-  let sql = 'SELECT * FROM feedback WHERE assigned_to = $1';
-  const p = [assigned];
-  if (category) { sql += ` AND category = $${p.length + 1}`; p.push(category); }
-  if (status) { sql += ` AND status = $${p.length + 1}`; p.push(status); }
-  if (q) {
-    sql += ` AND (subject ILIKE $${p.length + 1} OR message ILIKE $${p.length + 2})`;
-    p.push(`%${q}%`, `%${q}%`);
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const trackingCode = `CV-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+    try {
+      insertFeedback.run({
+        tracking_code: trackingCode,
+        user_id: userId || null,
+        type,
+        category,
+        subject,
+        message,
+        urgency,
+        assigned_to: assignedTo,
+        created_at: createdAt
+      });
+      return trackingCode;
+    } catch (error) {
+      if (error.code !== 'SQLITE_CONSTRAINT_UNIQUE' ||
+          !db.prepare('SELECT 1 FROM feedback WHERE tracking_code = ?').get(trackingCode)) {
+        throw error;
+      }
+    }
   }
-  sql += " ORDER BY CASE urgency WHEN 'High' THEN 0 WHEN 'Medium' THEN 1 ELSE 2 END, id DESC";
-  const { rows } = await db.query(sql, p);
-  return rows;
+
+  throw new Error('Unable to generate a unique feedback tracking code.');
 };
 
-exports.respond = (id, response, status, staffId) =>
-  db.query(
-    `UPDATE feedback SET response = $1, status = $2, responded_by = $3,
-     resolved_at = CASE WHEN $2 = 'Resolved' THEN $4 ELSE resolved_at END WHERE id = $5`,
-    [response, status, staffId, new Date().toISOString(), id]
-  );
+exports.findByCode = (code) =>
+  db.prepare('SELECT * FROM feedback WHERE tracking_code = ?').get(code);
+
+exports.byUser = (userId) =>
+  db.prepare('SELECT * FROM feedback WHERE user_id = ? ORDER BY created_at DESC, id DESC').all(userId);
+
+exports.list = ({ assigned, category, status, q } = {}) => {
+  const filters = [];
+  const values = [];
+
+  if (assigned) {
+    filters.push('assigned_to = ?');
+    values.push(assigned);
+  }
+  if (category) {
+    filters.push('category = ?');
+    values.push(category);
+  }
+  if (status) {
+    filters.push('status = ?');
+    values.push(status);
+  }
+  if (q) {
+    filters.push('(subject LIKE ? OR message LIKE ? OR tracking_code LIKE ?)');
+    const term = `%${q}%`;
+    values.push(term, term, term);
+  }
+
+  const where = filters.length ? `WHERE ${filters.join(' AND ')}` : '';
+  return db.prepare(`
+    SELECT * FROM feedback
+    ${where}
+    ORDER BY CASE WHEN assigned_to = 'guidance' AND urgency = 'High' THEN 0 ELSE 1 END,
+      created_at DESC, id DESC
+  `).all(...values);
+};
+
+exports.stats = (assigned) => {
+  const where = assigned ? 'WHERE assigned_to = ?' : '';
+  const values = assigned ? [assigned] : [];
+  const totals = db.prepare(`
+    SELECT
+      COUNT(*) AS total,
+      SUM(CASE WHEN status = 'Pending' THEN 1 ELSE 0 END) AS pending,
+      SUM(CASE WHEN status = 'In Review' THEN 1 ELSE 0 END) AS inReview,
+      SUM(CASE WHEN status = 'Resolved' THEN 1 ELSE 0 END) AS resolved
+    FROM feedback
+    ${where}
+  `).get(...values);
+  const byCategory = db.prepare(`
+    SELECT category, COUNT(*) AS count
+    FROM feedback
+    ${where}
+    GROUP BY category
+    ORDER BY category
+  `).all(...values);
+  const byStatus = db.prepare(`
+    SELECT status, COUNT(*) AS count
+    FROM feedback
+    ${where}
+    GROUP BY status
+    ORDER BY status
+  `).all(...values);
+  const resolution = db.prepare(`
+    SELECT AVG(julianday(resolved_at) - julianday(created_at)) AS averageDays
+    FROM feedback
+    ${where ? `${where} AND` : 'WHERE'} status = 'Resolved' AND resolved_at IS NOT NULL
+  `).get(...values);
+
+  return {
+    total: totals.total,
+    pending: totals.pending || 0,
+    inReview: totals.inReview || 0,
+    resolved: totals.resolved || 0,
+    resolutionRate: totals.total ? (totals.resolved || 0) * 100 / totals.total : 0,
+    averageDaysToResolve: resolution.averageDays === null ? null : Number(resolution.averageDays),
+    byCategory,
+    byStatus
+  };
+};
+
+exports.findById = (id) =>
+  db.prepare('SELECT * FROM feedback WHERE id = ?').get(id);
 
 exports.log = (userId, action, feedbackId) =>
-  db.query('INSERT INTO audit_log (user_id,action,feedback_id) VALUES ($1,$2,$3)', [userId, action, feedbackId]);
+  db.prepare('INSERT INTO audit_log (user_id, action, feedback_id) VALUES (?, ?, ?)')
+    .run(userId, action, feedbackId);
 
-exports.stats = async (assigned) => {
-  const filter = assigned ? 'WHERE assigned_to = $1' : '';
-  const args = assigned ? [assigned] : [];
-  const rowResult = await db.query(
-    `SELECT COUNT(*) AS total,
-      COUNT(*) FILTER (WHERE status = 'Pending') AS pending,
-      COUNT(*) FILTER (WHERE status = 'In Review') AS in_review,
-      COUNT(*) FILTER (WHERE status = 'Resolved') AS resolved,
-      AVG(EXTRACT(EPOCH FROM (resolved_at::timestamp - created_at::timestamp)) / 86400.0)::double precision AS avg_days
-     FROM feedback ${filter}`,
-    args
-  );
-  const categoryResult = await db.query(
-    `SELECT category, COUNT(*) AS n FROM feedback ${filter} GROUP BY category ORDER BY n DESC`,
-    args
-  );
-  return { ...rowResult.rows[0], byCat: categoryResult.rows };
-};
-exports.GUIDANCE_CATEGORIES = GUIDANCE_CATEGORIES;
+exports.respond = (id, response, status, userId) =>
+  db.prepare(`
+    UPDATE feedback
+    SET response = ?, status = ?, responded_by = ?,
+        resolved_at = CASE WHEN ? = 'Resolved' THEN ? ELSE NULL END
+    WHERE id = ?
+  `).run(response, status, userId, status, new Date().toISOString(), id);

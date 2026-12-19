@@ -1,0 +1,9 @@
+﻿Unicode retest evidence (all requests use percent-encoded UTF-8; disposable SQLite database)
+Named feedback: HTTP 200; code CV-1702651C
+Stored subject/message subject=43616665746572c3ad61204f27427269656e; message=c3b1206e65656473206120636c656172206578706c616e6174696f6e; name=c3b1204f27427269656e; reply=c3b1204f27427269656e
+Guidance response: HTTP 302; expected UTF-8 bytes for ñ O'Brien = c3b1204f27427269656e
+Account name creation: HTTP 302; name bytes verified from database
+Unicode password create/login: HTTP 302/302
+Unicode email create/login: HTTP 302/302
+Unicode search: HTTP 200; page includes U+00F1 and matching result
+Case date 2026-12-18; names and data invented only.

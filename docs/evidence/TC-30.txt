@@ -1,0 +1,10 @@
+Activity 1 evidence ? TC-30
+Title: Form validation rejects missing required feedback values
+Category: Negative
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:10.613Z
+Result: Pass
+POST /submit with empty category, subject, and message: HTTP 400; required-field error displayed
+
+Supplemental boundary retest:
+empty feedback fields HTTP 400; empty admin account fields HTTP 400; feedback rows 2 -> 2

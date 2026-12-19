@@ -1,0 +1,10 @@
+Activity 1 CI3 traceability execution summary
+Executed: 2026-12-18
+Environment: Node v26.15.0; Windows; disposable SQLite database; localhost and integrated browser
+Source of truth: CI3.txt
+Cases: 47 unique cases (TC-01 through TC-47); 45 pass, 2 partial
+Partial: TC-38 local performance only (mobile network not simulated); TC-42 restart persistence passed but school-hours availability was not tested.
+CI3 review changes: FR/NFR IDs and priorities mapped verbatim; all six use cases mapped.
+Defects fixed and retested: DEF-001 account-name limit; DEF-002 admin access to Guidance items; DEF-003 urgency queue ordering; DEF-004 anonymous timestamp precision; DEF-005 report metrics.
+Test databases were temporary and did not select the existing campus.db.
+Changes were prepared on `feature/ci3-traceability`; no cold peer review has been performed.

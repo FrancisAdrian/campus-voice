@@ -1,0 +1,7 @@
+Activity 1 evidence - TC-36
+Requirement: CI3 FR-10
+Environment: temporary SQLite fixtures and rendered EJS report
+Fixture: 2 Facilities submissions; 1 Resolved and 1 Pending; resolved_at was exactly two days after created_at.
+Observed: total 2; resolved 1; resolution rate 50.0%; average days to resolve 2.0; Facilities count 2; status counts matched.
+The rendered report contained both required metric labels and values.
+Result: Pass after DEF-005 report-metrics fix.

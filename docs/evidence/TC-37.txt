@@ -1,0 +1,5 @@
+Activity 1 evidence - TC-37
+Requirement: CI3 FR-14, NFR-5
+Environment: integrated browser at http://localhost:3210/submit
+Action: toggled dark to light; data-theme and localStorage both reported `light`; reloaded the page.
+Result: theme remained light after reload and the control label changed to “Switch to dark mode”.

@@ -1,0 +1,10 @@
+Activity 1 evidence ? TC-08
+Title: One-character unknown tracking code shows not-found state
+Category: Negative
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:08.486Z
+Result: Pass
+GET /track?code=x: HTTP 200; explicit not-found message; no record data
+
+Supplemental boundary retest:
+blank tracking code HTTP 200, search form remains empty; one-character x HTTP 200, not-found state shown

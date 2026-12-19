@@ -1,0 +1,10 @@
+Activity 1 evidence ? TC-02
+Title: Malformed one-character email is rejected
+Category: Negative
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:08.123Z
+Result: Pass
+POST /login email=x: HTTP 400; format validation message present
+
+Supplemental boundary retest:
+empty email HTTP 400; empty password HTTP 400

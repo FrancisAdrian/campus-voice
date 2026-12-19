@@ -1,0 +1,8 @@
+Activity 1 evidence - TC-27 CI3 admin retest
+Requirement: CI3 FR-8, NFR-3, NFR-6; UC-4
+Environment: local Express app, disposable SQLite database
+General item CV-95F21A36 began In Review with reply `General item is being reviewed.`
+Admin empty reply: HTTP 400; explicit “Write a reply before saving.” error.
+Admin 2,001-character reply: HTTP 400; explicit max-length error; rejected value remained in the form.
+After both requests, status remained In Review and stored reply was unchanged.
+Result: Pass.

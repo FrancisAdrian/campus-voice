@@ -1,0 +1,7 @@
+Activity 1 evidence - TC-42
+Requirement: CI3 NFR-7
+Environment: local Express app, disposable SQLite database
+Stopped and restarted the server using the same DB file.
+After restart, GET /track?code=CV-066B22FE returned HTTP 200 and showed the named teacher submission.
+GET /track?code=CV-359A1A11 returned HTTP 200 and preserved the Resolved status/reply.
+Result: persistence passed. Availability between 7:00 AM and 7:00 PM remains unverified without a hosted service.

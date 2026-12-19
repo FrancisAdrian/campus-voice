@@ -1,0 +1,6 @@
+Activity 1 evidence - TC-46
+Requirement: CI3 FR-5, FR-6; UC-3
+Environment: local Express app, disposable SQLite database
+Roles tested: admin, guidance, student, teacher.
+Each login returned HTTP 302. Each POST /logout returned HTTP 302. Reusing the session cookie on the role dashboard after logout returned HTTP 302 to /login for all four roles.
+Result: Pass.

@@ -1,0 +1,7 @@
+Activity 1 evidence ? TC-17
+Title: Deactivation blocks login and revokes an active session
+Category: Security
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:09.184Z
+Result: Pass
+POST disable user 11; reuse session; retry login: toggle HTTP 302; active session HTTP 302; inactive login HTTP 401
