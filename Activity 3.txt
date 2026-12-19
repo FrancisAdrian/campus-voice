@@ -1,0 +1,166 @@
+By the end of this laboratory your system runs at a public HTTPS address with a managed database.
+Another group has set it up from your README alone, and your turnover note tells a stranger what to check first when it fails.
+Objective. Make the system portable, deploy it, smoke-test the live site, and write the documents that let someone else run, use, and take over the system. You need. A passing npm test on main from Laboratory 15, an account on the hosting service your instructor approves, and this handout.
+Roles. Rotate from last week: Test lead, Developer, Recorder.
+
+Time plan
+Time        Activity                                                            Steps
+0:00–0:40   Portability, session store, .env.example, secret                    1–4
+0:40–1:00   Pre-deployment audit                                                5
+1:00–1:50   Deploy and smoke-test                                               6–8
+1:50–2:40   README and architecture note                                        9–10
+2:40–3:00   Schedule the clean-clone test                                       13
+Homework    User guide, schema documentation, deployment record, turnover note  11–12
+
+Part A — Make the system portable
+1. Remove every laptop assumption. Search for them, then fix each one:
+grep -rnE "listen\(3000|localhost|password:" --include=*.js . | grep -v node_modules
+Laptop assumption                       Portable version
+app.listen(3000)                        const PORT = process.env.PORT || 3000; in server.js
+host: 'localhost', a typed password     host: process.env.DB_HOST, password: process.env.DB_PASSWORD
+'C:\\Users\\me\\uploads\\f.pdf'         path.join(process.cwd(), 'uploads', 'f.pdf')
+No Node version declared                "engines": { "node": ">=20.0.0" } in package.json
+The || 3000 fallback is allowed — it only applies on your laptop. The −5 deduction is for a port that ignores process.env.PORT.
+2. Move sessions to the database. The default memory store logs everyone out on every restart and every deploy. Tests keep the memory store, so Laboratory 15 still passes.
+npm install express-mysql-session
+// app.js
+const session = require('express-session');
+const MySQLStore = require('express-mysql-session')(session);
+const sessionStore = process.env.NODE_ENV === 'test'
+? undefined // tests: the default memory store is fine
+: new MySQLStore({
+host: process.env.DB_HOST, port: Number(process.env.DB_PORT || 3306),
+user: process.env.DB_USER, password: process.env.DB_PASSWORD,
+database: process.env.DB_NAME
+});
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
+app.use(session({
+store: sessionStore,
+name: 'sid',
+secret: process.env.SESSION_SECRET,
+resave: false,
+saveUninitialized: false,
+cookie: { httpOnly: true, sameSite: 'lax',
+secure: process.env.NODE_ENV === 'production' }
+}));
+Start the app and log in. SELECT COUNT(*) FROM sessions; should return 1 or more. Restart the app and reload — you should still be logged in.
+3. Complete .env.example with every variable your app reads; leave secrets blank. Commit it.
+Never commit .env.
+NODE_ENV=development
+PORT=3000
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=campus_app
+DB_PASSWORD=
+DB_NAME=campus_system
+DB_SSL=false
+SESSION_SECRET=
+
+4. Generate a real session secret. It prints 96 characters. Paste it only into the host's environment settings — never in the repository, a screenshot, a chat, or an AI prompt.
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+5. Run the pre-deployment audit and save the output in docs/deployment/audit.txt:
+git log -p | grep -iE "password|secret|token|api[_-]?key" | head
+npm audit --audit-level=high
+npm ci --omit=dev && npm start
+It passes when the history shows no real secret (a name like DB_PASSWORD= with no value is
+fine), npm audit reports no high or critical findings, and the app starts after a production-only
+install. If you get Cannot find module 'dotenv', your server.js loads dotenv, which was
+installed as a dev dependency: run npm install dotenv, or remove it and start locally with
+node --env-file=.env server.js.
+If a real secret appears in the history: change that password or key immediately, then remove it with git filter-repo after telling your group. Deleting it in a new commit does not remove it. A secret in the history costs 15 points.
+
+Part B — Deploy
+1. Check the host before you commit to it. Use the host your instructor approves. Confirm each item and record the answers in your deployment record:
+
+Check                                                   Why it matters
+Free use lasts until Week 18                            A site that expires before the rematch scores 0 for the live URL
+Managed MySQL, or a database the host can reach         The app cannot run without it
+Sign-up works without a credit card your group lacks    Find out now, not on deployment night
+Sleeps when idle?                                       A 30-second cold start during the defence looks like a crash
+Readable logs                                           When it fails, the log is the only witness
+Automatic HTTPS                                         secure cookies only work over HTTPS
+
+2. Deploy in this order:
+a. Merge to main with npm test green.
+b. Create the app on the host and connect the GitHub repository.
+c. Create the managed MySQL database; note host, port, user, password, and database name.
+d. Enter every variable from .env.example in the host&#39;s settings with real values, NODE_ENV=production, and the generated SESSION_SECRET. Set DB_SSL=true if the database requires TLS.
+e. Build command npm ci; start command npm start.
+f. Apply the schema once: mysql -h <host> -P <port> -u <user> -p <dbname> < db/schema.sql
+g. Deploy. Open the logs before opening the URL.
+h. Register one account for each privileged role through the site, then promote them with UPDATE in the production database.
+
+3. Smoke-test the live URL. Save the terminal output and one screenshot per browser check in
+docs/deployment/smoke-test.md. Replace the example paths with your system&#39;s.
+curl -i https://your-app.example/health
+curl -i https://your-app.example/requests
+Check                                           Expected
+curl /health                                    Status 200 and {"status":"ok"}
+curl a protected page                           302 or 303 with Location: /login
+Register a fresh account                        Account created; no error page
+Log in                                          Lands on the main page for that role
+Do the main task (file a request, book, submit) Confirmation message with a reference
+Log in as a privileged role; act on that record The change is visible to the first user
+Log out; reopen a protected page                Redirected to /login
+
+Part C — Documentation
+1. Write README.md with these sections: what the system does and who uses it; live URL; technology; setup from a clean clone (numbered); environment variables table; database; routes table; testing; deployment (host, build and start commands, applying a schema change, reading logs, rolling back); known issues (your Deferred defects); AI-use disclosure; licence. Never write a password in it — demo credentials go in the brief you hand the panel.
+2. Write the architecture note (docs/architecture.md): one diagram of browser → routes → models → MySQL and routes → views, and one paragraph on what belongs in each folder.
+3. Write the user guide (docs/deployment/user-guide.md) organised by task, not by screen. For each task: one sentence of purpose, numbered steps naming exactly what to click, one screenshot with invented data, and the expected result. Cover every user role&#39;s main tasks, logging in for the first time, and a troubleshooting table. Use second person, present tense, and gender-fair language.
+4. Write the remaining records with the templates below: schema documentation (docs/schema.md), deployment record (docs/deployment/deployment-record.md), and turnover note (docs/deployment/turnover.md).
+5. Clean-clone test. Give your README to the group your instructor assigns. On a machine that has never run your project, they follow it word for word while you watch and stay silent. Every question they ask is a missing line — add it to the README and let them continue. When they reach a running server, they sign the record below.
+
+Templates
+DEPLOYMENT <n>
+Date <date, time> By <name>
+Commit <hash> (main)
+Target <host> / <app name>
+Changes <issues or PRs included>
+Schema None | applied db/schema.sql | migration <file>
+Smoke /health 200 · login OK · main task OK · privileged action OK · logout redirect OK
+Rollback <the host&#39;s command or steps to return to the previous release>
+
+| Table.column | Type | Purpose | Required | Retention |
+| --- | --- | --- | --- | --- |
+| users.email | VARCHAR(120) | Login identity; notifications | Yes | Until account deletion |
+
+TURNOVER NOTE — <system name> Written <date>
+1. Accounts Who holds the hosting, database, GitHub, and domain accounts, and how to transfer each
+2. Secrets Where each secret lives (host settings only) and how to rotate it, step by step
+3. When it fails Check first: host status page → app logs → /health → database connection
+4. Backups The backup command, where backups are kept, and when a restore was last tested
+5. Known issues Link to the README section
+6. Next steps The first three things the next group should do
+
+CLEAN-CLONE TEST
+Project tested ______________________
+Tested by (group) ______________________
+Machine / OS ______________________
+Date ______________________
+Reached a running server? Yes / No
+Questions asked of the authors: ____ (list them)
+README lines changed as a result: ____
+Signature of tester ______________________
+
+Problems you will hit
+Symptom                                                             Cause and fix
+"No open ports detected" or the app restarts in a loop              The app ignores process.env.PORT. Check server.js.
+ECONNREFUSED or ETIMEDOUT to the database                           Wrong DB_HOST or port, or the database blocks the host&#39;s address. Check its network settings.
+ER_ACCESS_DENIED_ERROR                                              Wrong DB_USER or DB_PASSWORD in the host&#39;ssettings. Retype it; watch for trailing spaces.
+Database refuses connections without TLS                            Set DB_SSL=true and pass ssl: {} in the pool options.
+Login works, then every page logs you out                           NODE_ENV=production missing, so trust proxy is off while cookies are secure.
+ER_NO_SUCH_TABLE                                                    The schema was never applied to the production database (step 7.6).
+Cannot find module on the host only                                 The package is a dev dependency or was never saved. npm install <pkg>; commit package-lock.json.
+403 on every form after deploying                                   Sessions are not persisting, so the CSRF secret is lost. Check the session store and SESSION_SECRET.
+
+Deliverables
+• ☐ Portability: process.env.PORT, no hard-coded host or credentials, no absolute paths, engines declared
+• ☐ Database-backed session store; survives a restart
+• ☐ .env.example complete; real SESSION_SECRET stored only on the host
+• ☐ docs/deployment/audit.txt
+• ☐ A live, reachable HTTPS URL
+• ☐ docs/deployment/smoke-test.md — two curl results and five browser checks
+• ☐ README.md with every required section
+• ☐ docs/deployment/user-guide.md — by task, invented data only
+• ☐ docs/architecture.md, docs/schema.md, docs/deployment/deployment-record.md, docs/deployment/turnover.md
+• ☐ Clean-clone test record signed by another group (scan or photo in docs/deployment/)

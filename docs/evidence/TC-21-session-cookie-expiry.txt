@@ -1,0 +1,5 @@
+CASE TC-21: session-cookie-expiry
+POST /login
+Set-Cookie Expires=Sat, 19 Dec 2026 03:32:29 GMT
+Approximate lifetime=1799 seconds
+RESULT: PASS

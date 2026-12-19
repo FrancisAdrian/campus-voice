@@ -1,0 +1,5 @@
+CASE TC-38: message-2000-character-max
+POST /submit message length=2000
+HTTP 200
+Stored length=2000
+RESULT: PASS

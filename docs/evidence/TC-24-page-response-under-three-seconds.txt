@@ -1,0 +1,6 @@
+CASE TC-24: page-response-under-three-seconds
+GET /
+HTTP 200
+Elapsed=9ms
+Threshold=3000ms
+RESULT: PASS

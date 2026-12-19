@@ -1,0 +1,5 @@
+CASE TC-35: reply-one-character-special
+POST reply="ñ", action=review
+HTTP 302
+Stored response="ñ", status=In Review
+RESULT: PASS

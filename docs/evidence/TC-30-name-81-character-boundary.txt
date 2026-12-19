@@ -1,0 +1,5 @@
+CASE TC-30: name-81-character-boundary
+POST /signup name length=81
+HTTP 400
+Account rows=0
+RESULT: PASS

@@ -2,7 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const session = require('express-session');
 const path = require('path');
-require('./config/db'); // creates tables + seeds demo accounts
+const db = require('./config/db');
 const icon = require('./config/icons');
 
 const app = express();
@@ -39,4 +39,9 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Campus Voice running at http://localhost:${PORT}`));
+db.init()
+  .then(() => app.listen(PORT, () => console.log(`Campus Voice running at http://localhost:${PORT}`)))
+  .catch((err) => {
+    console.error('Could not initialize PostgreSQL:', err);
+    process.exitCode = 1;
+  });

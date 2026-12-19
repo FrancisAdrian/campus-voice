@@ -1,0 +1,5 @@
+CASE TC-05: track-valid-code
+GET /track?code=CV-69F87B54
+HTTP 200
+Subject present=true, Pending present=true
+RESULT: PASS

@@ -1,0 +1,5 @@
+CASE TC-20: anonymous-privacy-record
+tracking_code=CV-69F87B54
+user_id=null, created_at=2026-12-19
+IP column present=false
+RESULT: PASS

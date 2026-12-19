@@ -1,0 +1,10 @@
+CASE TC-22: database-persistence
+PostgreSQL row CV-69F87B54 exists before restart
+Count=1
+App stopped and restarted
+GET /track?code=CV-69F87B54
+HTTP 200
+Subject present=true
+Status=Resolved
+Reply present=true
+RESULT: PASS

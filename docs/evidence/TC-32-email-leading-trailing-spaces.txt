@@ -1,0 +1,5 @@
+CASE TC-32: email-leading-trailing-spaces
+POST /signup email="  email.trim@school.edu  "
+HTTP 302
+Stored email=email.trim@school.edu
+RESULT: PASS

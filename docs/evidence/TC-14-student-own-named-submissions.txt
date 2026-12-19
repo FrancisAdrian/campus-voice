@@ -1,0 +1,6 @@
+CASE TC-14: student-own-named-submissions
+POST /submit named as student
+HTTP 200
+DB user_id=3
+Dashboard contains=true
+RESULT: PASS

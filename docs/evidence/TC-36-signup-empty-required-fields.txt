@@ -1,0 +1,5 @@
+CASE TC-36: signup-empty-required-fields
+POST /signup empty fields
+HTTP 400
+Required-fields error present=true
+RESULT: PASS

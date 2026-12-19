@@ -1,0 +1,5 @@
+CASE TC-18: xss-output-escaped
+Submitted message <script>alert(1)</script>
+Admin details HTTP 200
+Escaped present=true, raw present=false
+RESULT: PASS

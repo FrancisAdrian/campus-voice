@@ -1,0 +1,4 @@
+CASE TC-16: dark-mode-memory
+header.ejs localStorage.getItem present=true
+public/js/theme.js localStorage.setItem present=true
+RESULT: PASS

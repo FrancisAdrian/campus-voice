@@ -5,10 +5,11 @@ Team: _add member names here_
 ## Install
 ```bash
 npm install
-cp .env.example .env     # then set SESSION_SECRET
+cp .env.example .env     # set SESSION_SECRET and DATABASE_URL
 npm start                # http://localhost:3000
 ```
-The SQLite file (`campus.db`) and demo accounts are created on first run.
+Create a PostgreSQL database named `campus_voice`, then set `DATABASE_URL` in `.env`.
+The tables and demo accounts are created automatically on first run.
 
 ## Test accounts (password for all: `password123`)
 | Role | Email |

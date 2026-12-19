@@ -1,0 +1,6 @@
+CASE TC-02: empty-required-fields
+POST /submit with empty required fields
+HTTP 400
+Error present=true
+Rows before=1, after=1
+RESULT: PASS

@@ -8,7 +8,7 @@ exports.landing = (req, res) => res.render('home');
 
 exports.form = (req, res) => res.render('submit', { errors: [], v: {}, CATEGORIES, URGENCY, TYPES });
 
-exports.submit = (req, res) => {
+exports.submit = async (req, res) => {
   const b = req.body;
   const v = { type: b.type, category: b.category, subject: (b.subject || '').trim(), message: (b.message || '').trim(), urgency: b.urgency, anonymous: !!b.anonymous };
   const errors = [];
@@ -22,18 +22,18 @@ exports.submit = (req, res) => {
 
   // anonymous = never attach a user id, even when logged in
   const userId = !v.anonymous && req.session.userId ? req.session.userId : null;
-  const code = Feedback.create({ userId, type: v.type, category: v.category, subject: v.subject, message: v.message, urgency: v.urgency });
+  const code = await Feedback.create({ userId, type: v.type, category: v.category, subject: v.subject, message: v.message, urgency: v.urgency });
   res.render('success', { code });
 };
 
-exports.trackForm = (req, res) => {
+exports.trackForm = async (req, res) => {
   const code = (req.query.code || '').trim().toUpperCase();
   if (!code) return res.render('track', { item: null, searched: false, code: '' });
-  const item = Feedback.findByCode(code);
+  const item = await Feedback.findByCode(code);
   res.render('track', { item, searched: true, code });
 };
 
-exports.studentDashboard = (req, res) =>
-  res.render('student-dashboard', { items: Feedback.byUser(req.session.userId) });
+exports.studentDashboard = async (req, res) =>
+  res.render('student-dashboard', { items: await Feedback.byUser(req.session.userId) });
 
 exports.CATEGORIES = CATEGORIES;

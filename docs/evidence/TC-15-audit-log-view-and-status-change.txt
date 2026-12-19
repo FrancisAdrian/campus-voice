@@ -1,0 +1,4 @@
+CASE TC-15: audit-log-view-and-status-change
+SELECT audit_log WHERE feedback_id=1
+Actions=viewed, set Resolved
+RESULT: PASS

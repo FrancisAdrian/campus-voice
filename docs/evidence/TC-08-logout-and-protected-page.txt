@@ -1,0 +1,6 @@
+CASE TC-08: logout-and-protected-page
+POST /logout
+HTTP 302, Location=/login
+GET /student/dashboard
+HTTP 302, Location=/login
+RESULT: PASS

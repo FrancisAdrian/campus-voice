@@ -1,0 +1,4 @@
+CASE TC-17: keyboard-focus-visible
+style.css :focus-visible and 3px outline present=true
+submit.ejs label element present=true
+RESULT: PASS

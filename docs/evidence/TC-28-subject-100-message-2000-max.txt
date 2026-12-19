@@ -1,0 +1,5 @@
+CASE TC-28: subject-100-message-2000-max
+subject length=100, message length=2000
+HTTP 200
+Stored lengths=100/2000
+RESULT: PASS

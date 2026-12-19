@@ -1,0 +1,4 @@
+CASE TC-27: subject-and-message-special-chars-and-spaces
+Submitted subject="  O'Brien ñ  ", message="  Message with O'Brien ñ  "
+Stored subject="O'Brien ñ", message="Message with O'Brien ñ"
+RESULT: PASS

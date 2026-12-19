@@ -1,0 +1,6 @@
+CASE TC-03: subject-101-character-boundary
+POST /submit subject length=101
+HTTP 400
+Subject-too-long error present=true
+Rows before=1, after=1
+RESULT: PASS

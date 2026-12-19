@@ -1,0 +1,6 @@
+CASE TC-19: sql-injection-text-refused
+POST /login email="' OR 1=1--"
+HTTP 400
+GET /track injection
+HTTP 200, Code-not-found present=true
+RESULT: PASS

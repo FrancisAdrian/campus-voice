@@ -1,0 +1,6 @@
+CASE TC-40: tracking-code-format-and-uniqueness
+Codes=CV-5B3A0710,CV-98D67710
+Format regex=true
+Unique=true
+Stored rows=2
+RESULT: PASS

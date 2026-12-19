@@ -1,0 +1,6 @@
+CASE TC-11: guidance-routing-and-isolation
+Safety code CV-65012985
+DB assigned_to=guidance
+Guidance dashboard contains=true
+Admin dashboard contains=false
+RESULT: PASS

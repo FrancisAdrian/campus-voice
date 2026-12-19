@@ -1,0 +1,4 @@
+CASE TC-25: responsive-css-breakpoints
+style.css tablet breakpoint=900px present=true
+phone breakpoint=800px present=true
+RESULT: PASS

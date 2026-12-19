@@ -1,0 +1,5 @@
+CASE TC-34: reply-2001-character-boundary
+POST /admin/feedback/1/respond reply length=2001
+HTTP 400
+Original response unchanged=true
+RESULT: PASS

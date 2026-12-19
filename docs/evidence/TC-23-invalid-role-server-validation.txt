@@ -1,0 +1,5 @@
+CASE TC-23: invalid-role-server-validation
+POST /signup role=admin
+HTTP 400
+Account rows=0
+RESULT: PASS

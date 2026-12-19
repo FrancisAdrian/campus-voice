@@ -1,0 +1,5 @@
+CASE TC-31: name-80-special-chars-and-spaces
+POST /signup name length=80, value="  O'Brien ñ ...  "
+HTTP 302
+Stored name length=80, trimmed=true
+RESULT: PASS

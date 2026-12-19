@@ -1,0 +1,5 @@
+CASE TC-04: student-direct-admin-url
+GET /admin/dashboard as student@school.edu
+HTTP 403
+403 permission page present=true
+RESULT: PASS

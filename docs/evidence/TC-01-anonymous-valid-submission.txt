@@ -1,0 +1,7 @@
+CASE TC-01: anonymous-valid-submission
+POST /submit
+HTTP 200
+Code CV-69F87B54
+Rows before=0, after=1
+user_id=null, status=Pending, created_at=2026-12-19
+RESULT: PASS

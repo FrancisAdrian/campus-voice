@@ -1,0 +1,5 @@
+CASE TC-06: unknown-tracking-code
+GET /track?code=CV-NOTFOUND
+HTTP 200
+Code-not-found present=true
+RESULT: PASS

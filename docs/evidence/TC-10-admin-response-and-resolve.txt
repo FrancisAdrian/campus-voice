@@ -1,0 +1,6 @@
+CASE TC-10: admin-response-and-resolve
+POST /admin/feedback/1/respond
+HTTP 302
+DB response=Resolved by test administrator., status=Resolved, resolved_at=2026-12-19T03:02:22.638Z
+Tracking reply visible=true
+RESULT: PASS

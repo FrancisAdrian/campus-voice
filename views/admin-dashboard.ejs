@@ -1,5 +1,5 @@
-<%- include('partials/header', {title: scope==='guidance' ? 'Guidance' : 'Dashboard', watermark: scope==='guidance'}) %>
-<h1><%= scope==='guidance' ? 'Guidance dashboard' : 'Admin dashboard' %></h1>
+<%- include('partials/header', {title: scopeKey==='guidance' ? 'Guidance' : 'Dashboard', watermark: scopeKey==='guidance'}) %>
+<h1><%= scopeKey==='guidance' ? 'Guidance dashboard' : 'Admin dashboard' %></h1>
 <div class="stats">
   <div class="card stat"><b><%= stats.total %></b>Received</div>
   <div class="card stat"><b><%= stats.pending || 0 %></b>Pending</div>
@@ -20,7 +20,7 @@
   <tr><td class="nw"><%= i.tracking_code %></td><td><%= i.subject %></td><td><%= i.category %></td>
   <td class="u-<%= i.urgency %>"><%= i.urgency %></td>
   <td><span class="badge s-<%= i.status %>"><%= i.status %></span></td><td class="nw"><%= i.created_at.slice(0,10) %></td>
-  <td><a class="btn secondary sm" href="/<%= scope %>/feedback/<%= i.id %>"><%- icon('eye') %>Open</a></td></tr>
+  <td><a class="btn secondary sm" href="/<%= scopeKey %>/feedback/<%= i.id %>"><%- icon('eye') %>Open</a></td></tr>
   <% }) %>
 </tbody></table></div>
 <% } %>
