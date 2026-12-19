@@ -1,0 +1,371 @@
+By the end of this laboratory npm test runs at least ten unit tests and six route tests against a separate test database and passes with zero failures. Three deliberate code breaks are each caught by a failing test, and your group has inspected the counterpart group's repository.
+Objective. Automate the unit and integration levels you tested by hand in Week 14, prove the tests can fail, and inspect another group's code against a checklist.
+You need. Your Week 14 test cases, MySQL running locally, Node.js 20 or later, the counterpart group's repository URL, and this handout.
+Roles. Rotate from last week: Test lead, Developer, Recorder.
+
+Why the tests need extra setup
+Your system already does two things from Weeks 11 and 12 that a bare test cannot get past:
+• Protected pages are behind requireLogin, so a test that is not logged in is redirected to /login.
+• Every POST must carry a valid CSRF token, so a test that posts a form without one gets 403.
+The helper in step 7 handles both: it opens a page, reads the hidden _csrf value, logs in, and keeps the session cookie for the next request. Do not switch CSRF off to make tests pass — a test that skips your security proves nothing about it, and it costs points.
+
+Time plan
+Time        Activity                                            Steps
+0:00–0:30   Test database, packages, app.js / server.js split   1–4
+0:30–1:00   Config, reset-and-seed script, helper               5–7
+1:00–1:45   Unit tests and route tests; first green run         8–10
+1:45–2:00   Mutation check                                      11
+2:00–2:50   Source code inspection                              12–14
+2:50–3:00   Merge and push                                      15
+
+Procedure — Part A and B: set up
+1. Create the test database once. Log in to MySQL as root and run the commands below, using
+your own application user in place of campus_app. The tests never touch your development
+database.
+CREATE DATABASE campus_system_test CHARACTER SET utf8mb4;
+GRANT ALL ON campus_system_test.* TO 'campus_app'@'localhost';
+2. Create a branch and install the test packages:
+git switch -c test/automated-suite
+npm install --save-dev vitest supertest dotenv
+npm pkg set scripts.test="vitest run"
+npm pkg set scripts.test:watch="vitest"
+npm pkg set scripts.start="node server.js"
+3. Split app.js and server.js. Remove app.listen(...) from app.js and end the file with
+module.exports = app;. Create server.js:
+const app = require('./app');
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () =>; console.log('http://localhost:' + PORT));
+Run npm start and log in once to confirm nothing broke.
+4. Make the validation message match your Week 14 test case. Your test case and your code
+must expect the same message. In the example, both limits share one message:
+// lib/validation.js
+const TYPES = ['Good Moral', 'Transcript of Records', 'Certification'];
+function validateRequest({ document_type, purpose } = {}) {
+const errors = [];
+const type = String(document_type || ').trim();
+const why = String(purpose || ').trim();
+if (!TYPES.includes(type)) errors.push('Choose a valid document type.');
+if (why.length < 5 || why.length >; 255) {
+errors.push('Purpose must be 5–255 characters.');
+}
+return { valid: errors.length === 0, errors,
+value: { document_type: type, purpose: why } };
+}
+module.exports = { TYPES, validateRequest };
+Write the same kind of pure validation function for your own system's main form, if you do not have one yet.
+5. Create .env.test and the Vitest config. Add .env.test to .gitignore. Commit a copy named
+.env.test.example with the password blank.
+# .env.test
+NODE_ENV=test
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=campus_app
+DB_PASSWORD=your-local-password
+DB_NAME=campus_system_test
+SESSION_SECRET=test-only-secret-not-for-production
+// vitest.config.js
+const { defineConfig } = require('vitest/config');
+require('dotenv').config({ path: '.env.test' });
+module.exports = defineConfig({
+test: {
+globals: true,
+environment: 'node',
+globalSetup: ['./tests/setup/reset-test-db.js'],
+fileParallelism: false // test files share one database: run them one at
+a time
+}
+});
+6. Create the reset-and-seed script. It runs before every npm test: it rebuilds the test database
+from db/schema.sql and inserts the accounts and records the tests expect. Change the table
+names, columns, roles, and values to match your schema. Keep record id 7 owned by user 1 —
+the cross-account test relies on it.
+// tests/setup/reset-test-db.js
+const fs = require('node:fs');
+const path = require('node:path');
+const mysql = require('mysql2/promise');
+const bcrypt = require('bcrypt');
+module.exports = async function setup() {
+if (process.env.DB_NAME !== 'campus_system_test') {
+throw new Error('Refusing to reset ' + process.env.DB_NAME + ' — tests
+must use campus_system_test');
+}
+const conn = await mysql.createConnection({
+host: process.env.DB_HOST, port: Number(process.env.DB_PORT || 3306),
+user: process.env.DB_USER, password: process.env.DB_PASSWORD,
+database: process.env.DB_NAME, multipleStatements: true
+});
+const schema = fs.readFileSync(path.join(__dirname, '../../db/schema.sql'),
+'utf8');
+await conn.query(schema);
+const hash = await bcrypt.hash('test-password', 10);
+await conn.query(
+`INSERT INTO users (id, email, password_hash, full_name, role) VALUES
+(1, 's1@my.cspc.edu.ph', ?, 'Ana Reyes', 'student'),
+(2, 's2@my.cspc.edu.ph', ?, 'Marco Villanueva', 'student'),
+(3, 'staff1@cspc.edu.ph', ?, 'Liza Bautista', 'staff'),
+(4, 's3@my.cspc.edu.ph', ?, 'Jun Ocampo', 'student')`,
+[hash, hash, hash, hash]);
+await conn.query(
+`INSERT INTO requests (id, user_id, reference_no, document_type, purpose,
+status) VALUES
+(7, 1, 'REQ-TEST-0007', 'Good Moral', 'scholarship
+application', 'Pending'),
+(12, 2, 'REQ-TEST-0012', 'Transcript of Records', 'transfer to another
+school', 'Processing')`);
+await conn.end();
+};
+If your test database has a different name, change it in both .env.test and the safety check.
+Your db/schema.sql must begin with DROP TABLE IF EXISTS for each table, child tables first,
+so it can run again and again. If your project uses bcryptjs, change the require.
+7. Create the login and CSRF helper. It reads a hidden form field named _csrf. If yours has a
+different name, change the pattern on the match line. If your login page is not at /login,
+change both paths.
+// tests/helpers/session.js
+const request = require('supertest');
+const app = require('../../app');
+// Reads the hidden _csrf value out of any page that contains a form.
+async function csrfFrom(agent, path) {
+const res = await agent.get(path);
+const match = res.text.match(/name="_csrf" value="([^"]+)"/);
+if (!match) throw new Error('No _csrf field found on ' + path + ' (status '
++ res.status + ')');
+return match[1];
+}
+// Returns an agent (keeps cookies) that is already logged in.
+async function loginAs(email, password = 'test-password') {
+const agent = request.agent(app);
+const _csrf = await csrfFrom(agent, '/login');
+const res = await agent.post('/login').type('form').send({ _csrf, email,
+password });
+if (![302, 303].includes(res.status)) throw new Error('Login failed for ' +
+email + ' (status ' + res.status + ')');
+return agent;
+}
+module.exports = { csrfFrom, loginAs };
+Procedure — Part C and D: test, prove, inspect
+1. Unit tests — at least ten, including the full boundary set. These test pure functions and need
+no database. The file below has twelve; adapt them to your own validation function and add
+tests for any other calculation in your system.
+// tests/validation.test.js
+const { validateRequest } = require('../lib/validation');
+describe('validateRequest', () =>; {
+it('accepts a valid request', () =>; {
+const r = validateRequest({ document_type: 'Good Moral', purpose:
+'scholarship application' });
+expect(r.valid).toBe(true);
+expect(r.errors).toHaveLength(0);
+});
+it('rejects an unknown document type', () =>; {
+const r = validateRequest({ document_type: 'Diploma', purpose:
+'employment' });
+expect(r.valid).toBe(false);
+expect(r.errors).toContain('Choose a valid document type.');
+});
+it.each([
+['4 characters (below minimum)', false, 'abcd' ],
+['5 characters (exact minimum)', true, 'abcde' ],
+['255 characters (exact maximum)', true, 'x'.repeat(255)],
+['256 characters (above maximum)', false, 'x'.repeat(256)]
+])('purpose of %s ->; valid: %s', (label, expected, purpose) =>; {
+expect(validateRequest({ document_type: 'Good Moral', purpose
+}).valid).toBe(expected);
+});
+it('rejects an empty purpose', () =>; {
+expect(validateRequest({ document_type: 'Good Moral', purpose: '
+}).valid).toBe(false);
+});
+it('rejects a purpose that is only spaces', () =>; {
+expect(validateRequest({ document_type: 'Good Moral', purpose: ' '
+}).valid).toBe(false);
+});
+it('trims surrounding whitespace before measuring', () =>; {
+const r = validateRequest({ document_type: ' Good Moral ', purpose: '
+scholarship ' });
+expect(r.value.purpose).toBe('scholarship');
+expect(r.value.document_type).toBe('Good Moral');
+});
+it('accepts ñ and apostrophes', () =>; {
+expect(validateRequest({ document_type: 'Certification', purpose:
+"Peñafrancia O'Brien grant" }).valid).toBe(true);
+});
+it('handles a missing body without throwing', () =>; {
+expect(validateRequest().valid).toBe(false);
+});
+});
+2. Route tests — at least six, covering all six required cases. The file below has ten. Change the
+paths, the privileged-only page, and the expected text to match your system.
+
+Required case           Example test below
+Happy-path GET          GET /health reports ok; student s1 can read their own request 7
+Valid POST              redirects with 303 after a valid submission
+Invalid POST            rejects an invalid purpose with 422 and keeps what was typed
+Anonymous access        redirects an anonymous user away from /requests
+Cross-account access    student s2 cannot read request 7, which belongs to s1
+Role refusal            a student is refused the staff reports page with 403
+
+// tests/routes.test.js
+const request = require('supertest');
+const app = require('../app');
+const { db } = require('../db');
+const { csrfFrom, loginAs } = require('./helpers/session');
+afterAll(async () =>; { await db.end(); }); // close the pool or the run
+hangs
+describe('public routes', () =>; {
+it('GET /health reports ok', async () =>; {
+const res = await request(app).get('/health');
+expect(res.status).toBe(200);
+expect(res.body.status).toBe('ok');
+});
+});
+describe('anonymous access', () =>; {
+it('redirects an anonymous user away from /requests', async () =>; {
+const res = await request(app).get('/requests');
+expect([302, 303]).toContain(res.status);
+expect(res.headers.location).toBe('/login');
+});
+});
+describe('POST /requests as student s1', () =>; {
+let s1;
+beforeAll(async () =>; { s1 = await loginAs('s1@my.cspc.edu.ph'); });
+it('rejects an invalid purpose with 422 and keeps what was typed', async ()
+=>; {
+const _csrf = await csrfFrom(s1, '/requests/new');
+const res = await s1.post('/requests').type('form')
+.send({ _csrf, document_type: 'Good Moral', purpose: 'abc' });
+expect(res.status).toBe(422);
+expect(res.text).toContain('Purpose must be 5–255 characters.');
+expect(res.text).toContain('value="abc"');
+});
+it('redirects with 303 after a valid submission', async () =>; {
+const _csrf = await csrfFrom(s1, '/requests/new');
+const res = await s1.post('/requests').type('form')
+.send({ _csrf, document_type: 'Good Moral', purpose: 'scholarship
+application' });
+expect(res.status).toBe(303);
+expect(res.headers.location).toBe('/requests');
+});
+it('refuses a POST without a CSRF token', async () =>; {
+const res = await s1.post('/requests').type('form')
+.send({ document_type: 'Good Moral', purpose: 'scholarship application'
+});
+expect(res.status).toBe(403);
+});
+});
+describe('ownership and roles', () =>; {
+it('student s2 cannot read request 7, which belongs to s1', async () =>; {
+const s2 = await loginAs('s2@my.cspc.edu.ph');
+const res = await s2.get('/requests/7');
+expect(res.status).toBe(404);
+expect(res.text).not.toContain('scholarship application');
+});
+it('student s1 can read their own request 7', async () =>; {
+const s1 = await loginAs('s1@my.cspc.edu.ph');
+const res = await s1.get('/requests/7');
+expect(res.status).toBe(200);
+expect(res.text).toContain('REQ-TEST-0007');
+});
+it('a student is refused the staff reports page with 403', async () =>; {
+const s1 = await loginAs('s1@my.cspc.edu.ph');
+const res = await s1.get('/admin/reports');
+expect(res.status).toBe(403);
+});
+it('staff can open the reports page', async () =>; {
+const staff = await loginAs('staff1@cspc.edu.ph');
+const res = await staff.get('/admin/reports');
+expect(res.status).toBe(200);
+});
+it('a new student sees the empty state, not a blank table', async () =>; {
+const s3 = await loginAs('s3@my.cspc.edu.ph');
+const res = await s3.get('/requests');
+expect(res.status).toBe(200);
+expect(res.text).toContain('File your first request');
+});
+});
+The /health test needs app.get('/health', (req, res) =>; res.json({ status: 'ok'
+})); in app.js; add it if you do not have one. The 303 in the valid-POST test is deliberate
+(Post/Redirect/Get from Week 6). If it fails with 302, fix the route, not the test.
+3. Run the suite with the verbose reporter and paste the output into docs/testing/test-
+run.txt:
+npx vitest run --reporter=verbose
+A passing run ends like this (your counts will differ):
+✓ tests/routes.test.js >; ownership and roles >; student s2 cannot read request
+7, which belongs to s1
+✓ tests/routes.test.js >; ownership and roles >; a student is refused the staff
+reports page with 403
+✓ tests/validation.test.js >; validateRequest >; purpose of 4 characters (below
+minimum) ->; valid: false
+Test Files 2 passed (2)
+Tests 21 passed (21)
+Run it a second time immediately. It must pass again — the reset script rebuilds the database on
+each run.
+4. Mutation check — break three functions on purpose. Make each change, run npm test, record
+which test failed, then undo it with git restore <file>;. If nothing fails, that behaviour is
+untested: write the missing test and repeat. Never commit a mutation.
+
+#   Where                           Deliberate break                                                            A test that must fail
+M1  your validation function        change the minimum, e.g. < 5 → < 3                                          the below-minimum boundary test and the 422 route test
+M2 your model's ownership query WHERE id = ? AND user_id = ? → WHERE id = ? OR user_id = ?                  the cross-account test
+M3 your privileged route            replace requireRole('staff') with (req, res, next) =>; next()     the role-refusal test
+
+Record each in docs/testing/mutation-check.md: the change, the failing test, and a
+screenshot of the red output.
+5. Walkthrough of your own module (15 minutes). The author leads the group through one route
+file and its model, out loud. Groupmates ask questions; nobody fixes anything yet.
+6. Inspect the counterpart group's repository (35 minutes). Clone it. Assign the roles: Author
+(from their group; answers questions and does not defend), Reader, Inspector, Recorder,
+Moderator — with three members, the Inspector also moderates. The Reader paraphrases each
+route and model aloud; the Inspector checks every line against the checklist; the Recorder
+writes findings in the inspection report template below. Find defects — never discuss fixes.
+a. Every SQL query parameterised
+b. Every user value escaped on output (<%= %>;, never <%- %>;)
+c. Server-side validation on every input
+d. Role and ownership checked on every protected route
+e. Errors handled; nothing technical shown to the user
+f. No secrets, keys, or credentials in the source or the history
+g. Names say what things are; no dead code
+h. Functions do one thing and fit on one screen
+i. AI-generated sections identified and covered by tests
+j. Every requirement traceable to code and to a test
+
+grep -rn "db.query(" routes models | grep -v "?" # queries with no
+placeholder
+grep -rn "<%-" views # unescaped output
+git log -p | grep -iE "password|secret|api[_-]?key" | head
+SOURCE CODE INSPECTION REPORT
+Repository inspected <url>; Commit <hash>;
+Module(s) <files>;
+Date <date>; Duration <minutes>;
+Author (their group) <name>;
+Reader / Inspector / Recorder / Moderator <names>;
+| Finding | Location (file:line) | Checklist item | Severity | Description |
+Evidence |
+| --- | --- | --- | --- | --- | --- |
+| IN-01 | routes/requests.js:42 | 4 — ownership | Critical | GET /requests/:id
+queries by id only | Code excerpt; request opened as another user |
+Summary: Critical _ · Major _ · Minor _ · Trivial _
+Recommendation: Accept / Accept after fixes / Re-inspect
+7. Exchange reports. Send yours to the counterpart group. For theirs, open one GitHub issue per finding, titled with the finding id and labelled inspection.
+8. Merge and push. Open a pull request from test/automated-suite, get it reviewed, and merge. From now on main must pass npm test.
+
+Problems you will hit
+Symptom                                         Cause and fix
+Unknown database 'campus_system_test'   Step 1 was skipped. Create the database.
+Access denied for user                          Wrong DB_USER or DB_PASSWORD in .env.test, or the GRANT was not run.
+No _csrf field found on /login                  The login form has no hidden _csrf field, or it is named differently. Fix the form or the helper's pattern.
+Login failed for …                              The seed's password column or hashing library does not match your login code.
+A POST test gets 403                            The token came from a different session. Read it with the same agent that posts.
+Tests hang and never finish                     The pool is still open. Keep afterAll(() =>; db.end()) in every file that uses the database.
+EADDRINUSE / port in use                        app.listen is still inside app.js. Move it to server.js.
+Cannot find module '../app'                     Paths are relative to the test file: ../app from tests/, ../../app from tests/helpers/.
+Passes alone, fails together                    Shared state. Keep fileParallelism: false; never rely on rows another test creates.
+Cannot add or update a child row during setup   schema.sql drops a parent table before its child. Drop child tables first.
+
+Deliverables
+• ☐ app.js exports the app; server.js starts it
+• ☐ Separate test database; .env.test ignored, .env.test.example committed
+• ☐ At least 10 unit tests, including the four-value boundary set
+• ☐ At least 6 route tests covering all six required cases
+• ☐ docs/testing/test-run.txt — verbose output, zero failures, run twice
+• ☐ docs/testing/mutation-check.md — three mutations, each caught
+• ☐ docs/testing/inspection-report.md — your report on the counterpart repository
+• ☐ One GitHub issue opened per finding you received
