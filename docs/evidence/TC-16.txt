@@ -1,0 +1,7 @@
+Activity 1 evidence ? TC-16
+Title: Admin creates an account and duplicate email is rejected
+Category: Functional
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:08.929Z
+Result: Pass
+POST /admin/users for new address then same address in uppercase: new HTTP 302; duplicate HTTP 400 with error

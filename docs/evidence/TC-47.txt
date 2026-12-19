@@ -1,0 +1,6 @@
+Activity 1 evidence - TC-47
+Requirement: CI3 FR-9; UC-5
+Environment: model checks against a disposable SQLite database
+Created anonymous category `Bullying / Well-being`.
+Observed assigned_to=`guidance`; the item appeared in Feedback.list({assigned:'guidance'}) and was absent from Feedback.list({assigned:'admin'}).
+Result: Pass.

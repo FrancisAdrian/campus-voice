@@ -1,0 +1,7 @@
+Activity 1 evidence ? TC-15
+Title: Reports are system-wide for admin and scoped for Guidance
+Category: Functional
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:08.778Z
+Result: Pass
+GET /reports as Admin and Guidance: HTTP 200/200; admin includes both categories; Guidance includes Safety only

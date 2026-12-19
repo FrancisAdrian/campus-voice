@@ -1,0 +1,8 @@
+Activity 1 evidence - TC-39
+Requirement: CI3 NFR-5, NFR-6
+Environment: integrated browser and CSS token contrast calculation
+Viewport checks: 390px -> 375/375 document width; 768px -> 768/768; 1280px -> 1280/1280. No horizontal overflow.
+The submit form exposed six associated labels. Status was rendered as the text `Resolved`; keyboard focus had a solid 3px outline.
+Light theme minimum checked text ratio: 5.09:1 (accent link on background); other checked text pairs were >=5.16:1.
+Dark theme minimum checked text ratio: 7.18:1 (error text on surface); other checked text pairs were >=7.28:1.
+All checked pairs exceeded 4.5:1.

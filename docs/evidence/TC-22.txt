@@ -1,0 +1,7 @@
+Activity 1 evidence ? TC-22
+Title: HTML-like feedback text is rendered escaped
+Category: Security
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:09.281Z
+Result: Pass
+POST escaped payload and GET /track: submit HTTP 200; rendered escaped text; raw script tag absent

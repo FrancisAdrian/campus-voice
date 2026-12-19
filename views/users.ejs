@@ -1,22 +1,50 @@
-<%- include('partials/header', {title:'Users'}) %>
-<h1>User management</h1>
-<form class="card" method="post" action="/admin/users" data-validate novalidate>
-  <div class="error client-error" hidden>Please fill in all required fields.</div>
-  <% if (errors.length) { %><div class="error" role="alert"><% errors.forEach(function(e){ %><div><%= e %></div><% }) %></div><% } %>
-  <div class="row">
-    <div><label for="name">Name</label><input id="name" name="name" value="<%= v.name||'' %>" required></div>
-    <div><label for="email">Email</label><input id="email" name="email" type="email" value="<%= v.email||'' %>" required></div>
-    <div><label for="password">Password</label><input id="password" name="password" type="password" required></div>
-    <div><label for="role">Role</label><select id="role" name="role"><% ROLES.forEach(function(r){ %><option <%= v.role===r?'selected':'' %>><%= r %></option><% }) %></select></div>
-    <div><button class="btn" type="submit"><%- icon('userplus') %>Add account</button></div>
-  </div>
-  <p class="hint">Password: at least 8 characters, with a letter and a number.</p>
-</form>
-<div class="table-wrap" style="margin-top:1rem"><table>
-  <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>
-  <% users.forEach(function(u){ %>
-  <tr><td><%= u.name %></td><td><%= u.email %></td><td><%= u.role %></td><td><%= u.is_active ? 'Active' : 'Deactivated' %></td>
-  <td><% if (u.id !== user.id) { %><form method="post" action="/admin/users/<%= u.id %>/toggle"><button class="btn secondary sm" type="submit"><%- icon(u.is_active ? 'ban' : 'check') %><%= u.is_active ? 'Deactivate' : 'Reactivate' %></button></form><% } %></td></tr>
-  <% }) %>
-</tbody></table></div>
+<%- include('partials/header', {title:'Manage users'}) %>
+<h1>Manage users</h1>
+
+<section class="card">
+  <h2 style="margin-top:0">Add an account</h2>
+  <% if (errors.length) { %>
+    <div class="error" role="alert"><% errors.forEach(function(error){ %><div><%= error %></div><% }) %></div>
+  <% } %>
+  <form method="post" action="/admin/users" class="row">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div><label for="name">Name</label><input id="name" name="name" value="<%= v.name || '' %>" required maxlength="100"></div>
+    <div><label for="email">Email</label><input id="email" name="email" type="email" value="<%= v.email || '' %>" required autocomplete="off"></div>
+    <div><label for="role">Role</label>
+      <select id="role" name="role" required><option value="">Choose a role</option>
+        <% ROLES.forEach(function(role){ %><option value="<%= role %>" <%= v.role === role ? 'selected' : '' %>><%= role %></option><% }) %>
+      </select>
+    </div>
+    <div><label for="password">Temporary password</label><input id="password" name="password" type="password" required minlength="8" autocomplete="new-password"></div>
+    <div><button class="btn" type="submit">Add user</button></div>
+  </form>
+  <p class="hint">Passwords must have at least 8 characters, including a letter and a number.</p>
+</section>
+
+<h2>Accounts</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+      <% users.forEach(function(account){ %>
+        <tr>
+          <td><%= account.name %><% if (account.id === user.id) { %> <span class="hint">(you)</span><% } %></td>
+          <td><%= account.email %></td>
+          <td><%= account.role %></td>
+          <td><%= account.is_active ? 'Active' : 'Inactive' %></td>
+          <td>
+            <% if (account.id === user.id) { %>
+              <span class="hint">You cannot deactivate your own account</span>
+            <% } else { %>
+              <form method="post" action="/admin/users/<%= account.id %>/toggle">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="btn secondary" type="submit"><%= account.is_active ? 'Deactivate' : 'Activate' %></button>
+              </form>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
 <%- include('partials/footer') %>

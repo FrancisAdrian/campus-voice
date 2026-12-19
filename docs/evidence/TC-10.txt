@@ -1,0 +1,7 @@
+Activity 1 evidence ? TC-10
+Title: Student is denied admin and reports routes
+Category: Security
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:08.587Z
+Result: Pass
+GET /admin/dashboard and /reports as student: HTTP 403 and 403; both denied

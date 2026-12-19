@@ -1,0 +1,6 @@
+Activity 1 evidence - TC-44
+Requirement: CI3 FR-6, FR-12
+Environment: local Express app, disposable SQLite database, integrated browser
+Teacher submitted named item CV-066B22FE (`CI3 teacher named history`).
+Teacher dashboard displayed the item; the unrelated demo student's dashboard did not.
+Result: Pass.

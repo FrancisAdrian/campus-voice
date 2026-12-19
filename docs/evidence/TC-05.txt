@@ -1,0 +1,8 @@
+Activity 1 evidence ? TC-05
+Title: Named student feedback is linked and trimmed
+Category: Functional
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:08.395Z
+Result: Pass
+POST /submit (signed in, named): HTTP 200; code CV-0014E140; owner linked; surrounding spaces trimmed; apostrophe retained.
+The first PowerShell-piped harness transcoded ñ to a replacement character. Unicode was retested using percent-encoded UTF-8; see unicode-boundary-retest.txt.

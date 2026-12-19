@@ -1,6 +1,7 @@
 <%- include('partials/header', {title:'Send feedback'}) %>
 <h1>Send feedback or a suggestion</h1>
 <form class="card" method="post" action="/submit" data-validate novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
   <div class="error client-error" hidden>Please fill in all required fields.</div>
   <% if (errors.length) { %><div class="error" role="alert"><% errors.forEach(function(e){ %><div><%= e %></div><% }) %></div><% } %>
   <div class="row">
@@ -19,6 +20,6 @@
   <div class="hint" id="msg-count" aria-live="polite"></div>
   <label class="check"><input type="checkbox" name="anonymous" <%= v.anonymous?'checked':'' %>> Submit anonymously (your name is not saved with this)</label>
   <p class="hint">Safety and well-being concerns go straight to the Guidance office.</p>
-  <p><button class="btn" type="submit"><%- icon('send') %>Send</button></p>
+  <p><button class="btn" type="submit">Send</button></p>
 </form>
 <%- include('partials/footer') %>

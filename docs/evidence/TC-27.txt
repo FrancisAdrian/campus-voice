@@ -1,0 +1,11 @@
+Activity 1 evidence ? TC-27
+Title: Reply field enforces empty/max/max+1 and keeps rejected input
+Category: Boundary
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:10.421Z
+Result: Pass
+POST response lengths empty, 2,000 and 2,001: HTTP 400/302/400; max+1 value retained
+
+Supplemental boundary retest:
+reply length 0/1/special/2000/2001: HTTP 400/302/302/302/400; apostrophe and surrounding spaces accepted and trimmed; max+1 retained.
+Unicode reply verification using percent-encoded UTF-8 (U+00F1) is in unicode-boundary-retest.txt.

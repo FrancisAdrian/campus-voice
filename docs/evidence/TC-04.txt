@@ -1,0 +1,7 @@
+Activity 1 evidence ? TC-04
+Title: Logout is a POST and invalidates the session
+Category: Functional
+Environment: local Express app, disposable SQLite database, Node v26.15.0, Windows
+Executed: 2026-12-18T02:15:08.372Z
+Result: Pass
+POST /logout then GET /student/dashboard: logout HTTP 302; protected page HTTP 302; GET /logout HTTP 404
