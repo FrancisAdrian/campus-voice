@@ -1,0 +1,27 @@
+<%- include('partials/header', {title: scope==='guidance' ? 'Guidance' : 'Dashboard', watermark: scope==='guidance'}) %>
+<h1><%= scope==='guidance' ? 'Guidance dashboard' : 'Admin dashboard' %></h1>
+<div class="stats">
+  <div class="card stat"><b><%= stats.total %></b>Received</div>
+  <div class="card stat"><b><%= stats.pending || 0 %></b>Pending</div>
+  <div class="card stat"><b><%= stats.resolved || 0 %></b>Resolved</div>
+</div>
+<form class="card row" method="get" aria-label="Filter feedback">
+  <div><label for="q">Search</label><input id="q" name="q" value="<%= f.q %>"></div>
+  <div><label for="category">Category</label><select id="category" name="category"><option value="">All</option>
+    <% CATEGORIES.forEach(function(c){ %><option <%= f.category===c?'selected':'' %>><%= c %></option><% }) %></select></div>
+  <div><label for="status">Status</label><select id="status" name="status"><option value="">All</option>
+    <% ['Pending','In Review','Resolved'].forEach(function(s){ %><option <%= f.status===s?'selected':'' %>><%= s %></option><% }) %></select></div>
+  <div><button class="btn" type="submit"><%- icon('filter') %>Filter</button></div>
+</form>
+<% if (!items.length) { %><p>No feedback matches these filters.</p><% } else { %>
+<div class="table-wrap" style="margin-top:1.4rem"><table>
+  <thead><tr><th>Code</th><th>Subject</th><th>Category</th><th>Urgency</th><th>Status</th><th>Received</th><th></th></tr></thead><tbody>
+  <% items.forEach(function(i){ %>
+  <tr><td class="nw"><%= i.tracking_code %></td><td><%= i.subject %></td><td><%= i.category %></td>
+  <td class="u-<%= i.urgency %>"><%= i.urgency %></td>
+  <td><span class="badge s-<%= i.status %>"><%= i.status %></span></td><td class="nw"><%= i.created_at.slice(0,10) %></td>
+  <td><a class="btn secondary sm" href="/<%= scope %>/feedback/<%= i.id %>"><%- icon('eye') %>Open</a></td></tr>
+  <% }) %>
+</tbody></table></div>
+<% } %>
+<%- include('partials/footer') %>

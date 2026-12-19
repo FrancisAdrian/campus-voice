@@ -1,0 +1,14 @@
+<%- include('partials/header', {title:'Reports'}) %>
+<h1>Summary report</h1>
+<div class="stats">
+  <div class="card stat"><b><%= stats.total %></b>Received</div>
+  <div class="card stat"><b><%= stats.pending || 0 %></b>Pending</div>
+  <div class="card stat"><b><%= stats.in_review || 0 %></b>In review</div>
+  <div class="card stat"><b><%= stats.resolved || 0 %></b>Resolved</div>
+  <div class="card stat"><b><%= stats.total ? Math.round((stats.resolved||0)/stats.total*100) : 0 %>%</b>Resolution rate</div>
+  <div class="card stat"><b><%= stats.avg_days == null ? '–' : stats.avg_days.toFixed(1) %></b>Avg. days to resolve</div>
+</div>
+<h2>Feedback by category</h2>
+<div class="table-wrap"><table><thead><tr><th>Category</th><th>Count</th></tr></thead><tbody>
+<% stats.byCat.forEach(function(c){ %><tr><td><%= c.category %></td><td><%= c.n %></td></tr><% }) %></tbody></table></div>
+<%- include('partials/footer') %>

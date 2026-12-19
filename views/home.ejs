@@ -1,0 +1,17 @@
+<%- include('partials/header', {title:'Home'}) %>
+<section class="hero">
+  <h1>Your voice, <span class="hl">heard</span> by people who can act.</h1>
+  <p class="lead">Send a concern or an idea, stay anonymous if you like, and follow the school's reply with a tracking code. No account needed.</p>
+  <div class="actions">
+    <a class="btn" href="/submit"><%- icon('send') %>Send feedback</a>
+    <a class="btn gold" href="/track"><%- icon('search') %>Track a submission</a>
+    <% if (!user) { %><a class="btn secondary" href="/signup"><%- icon('userplus') %>Create account</a><% } %>
+  </div>
+</section>
+<div class="feature-grid">
+  <div class="card hoverable"><div class="ft"><%- icon('lock') %></div><h3>Anonymous option</h3><p>Tick one box and your name is never saved with the message.</p></div>
+  <div class="card hoverable"><div class="ft"><%- icon('search') %></div><h3>Track with a code</h3><p>Every submission gets a code to check its status anytime.</p></div>
+  <div class="card hoverable"><div class="ft"><%- icon('shield') %></div><h3>Safety first</h3><p>Safety and well-being concerns go straight to Guidance.</p></div>
+  <div class="card hoverable"><div class="ft"><%- icon('reply') %></div><h3>Real replies</h3><p>See what the school said and did about your feedback.</p></div>
+</div>
+<%- include('partials/footer') %>

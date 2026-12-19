@@ -1,0 +1,19 @@
+<%- include('partials/header', {title:'Feedback'}) %>
+<p><a class="btn secondary sm" href="<%= base %>/dashboard"><%- icon('arrowleft') %>Back to dashboard</a></p>
+<h1><%= item.subject %></h1>
+<div class="card">
+  <p><span class="badge s-<%= item.status %>"><%= item.status %></span>
+  <span class="hint"><%= item.type %> · <%= item.category %> · urgency <%= item.urgency %> · <%= item.tracking_code %></span></p>
+  <p class="hint">From: <%= item.sender ? item.sender : 'Anonymous' %></p>
+  <pre class="msg"><%= item.message %></pre>
+</div>
+<h2>Your reply</h2>
+<form class="card" method="post" action="<%= base %>/feedback/<%= item.id %>/respond" data-validate novalidate>
+  <div class="error client-error" hidden>Write a reply before saving.</div>
+  <% if (error) { %><div class="error" role="alert"><%= error %></div><% } %>
+  <label for="response">Reply (visible to the sender via the tracking code)</label>
+  <textarea id="response" name="response" maxlength="2000" required><%= item.response || '' %></textarea>
+  <p class="actions" style="margin-top:1rem"><button class="btn secondary" name="action" value="review" type="submit"><%- icon('clock') %>Save as In Review</button>
+  <button class="btn gold" name="action" value="resolve" type="submit"><%- icon('check') %>Mark as Resolved</button></p>
+</form>
+<%- include('partials/footer') %>

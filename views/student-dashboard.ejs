@@ -1,0 +1,26 @@
+<%- include('partials/header', {title:'My submissions', watermark:true}) %>
+<h1>Hi, <span class="hl"><%= user.name.split(' ')[0] %></span></h1>
+<%
+  var pending = items.filter(function (i) { return i.status === 'Pending'; }).length;
+  var resolved = items.filter(function (i) { return i.status === 'Resolved'; }).length;
+%>
+<div class="stats">
+  <div class="card stat"><b><%= items.length %></b>Submitted</div>
+  <div class="card stat"><b><%= pending %></b>Waiting for reply</div>
+  <div class="card stat"><b><%= resolved %></b>Resolved</div>
+</div>
+<div class="actions" style="margin:0 0 1.6rem"><a class="btn" href="/submit"><%- icon('send') %>New feedback</a><a class="btn gold" href="/track"><%- icon('search') %>Track by code</a></div>
+<% if (!items.length) { %><div class="card"><p style="margin:0">You have not sent anything under your name yet. Your first message is one tap away.</p></div>
+<% } else { %>
+<div class="table-wrap"><table>
+  <thead><tr><th>Subject</th><th>Category</th><th>Status</th><th>Code</th></tr></thead>
+  <tbody>
+  <% items.forEach(function(i){ %>
+  <tr><td><%= i.subject %></td><td><%= i.category %></td><td><span class="badge s-<%= i.status %>"><%= i.status %></span></td>
+  <td class="nw"><a href="/track?code=<%= i.tracking_code %>"><%= i.tracking_code %></a></td></tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<p class="hint">Anonymous submissions do not appear here by design. Use their tracking code instead.</p>
+<% } %>
+<%- include('partials/footer') %>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Campus Voice logo">
+  <defs>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B6BF0"/><stop offset="1" stop-color="#143AA8"/></linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD866"/><stop offset="1" stop-color="#F5A800"/></linearGradient>
+  </defs>
+  <rect x="18" y="26" width="164" height="122" rx="38" fill="url(#b)"/>
+  <path d="M68 144L50 184L108 146Z" fill="url(#b)"/>
+  <polygon points="100,52 108.8,75.9 134.2,76.9 114.3,92.6 121.2,117.1 100,103 78.8,117.1 85.7,92.6 65.8,76.9 91.2,75.9" fill="url(#g)"/>
+</svg>

@@ -1,0 +1,73 @@
+<%
+  var _bare = typeof bare !== 'undefined' && bare;
+  var _wm = typeof watermark !== 'undefined' && watermark;
+  function L(href, ic, label, extra) {
+    var on = path === href || (extra || []).some(function (x) { return path.indexOf(x) === 0; });
+    return '<a class="nav-link' + (on ? ' active' : '') + '" href="' + href + '"' + (on ? ' aria-current="page"' : '') + '>' + icon(ic) + '<span>' + label + '</span></a>';
+  }
+  var themeBtn = function (cls) {
+    return '<button type="button" class="' + cls + '" data-theme-toggle aria-label="Toggle dark mode">' +
+      '<span class="i-moon">' + icon('moon') + '</span><span class="i-sun">' + icon('sun') + '</span>' +
+      '<span class="lbl-light">Dark mode</span><span class="lbl-dark">Light mode</span></button>';
+  };
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= typeof title !== 'undefined' ? title + ' · ' : '' %>Campus Voice</title>
+<link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+<script>
+  (function(){var t;try{t=localStorage.getItem('theme')}catch(e){}
+  if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  document.documentElement.setAttribute('data-theme',t);})();
+</script>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="<%= _bare ? 'bare' : '' %>">
+<% if (_bare) { %>
+  <%- themeBtn('theme-float btn secondary sm') %>
+  <main class="bare-main">
+<% } else { %>
+  <header class="topbar">
+    <button type="button" class="icon-btn" id="menu-btn" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"><%- icon('menu') %></button>
+    <a class="topbar-brand" href="/"><img src="/img/logo.svg" alt="" width="30" height="30"> Campus Voice</a>
+  </header>
+  <div class="scrim" id="scrim"></div>
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <a class="brand" href="/"><img src="/img/logo.svg" alt="" width="44" height="44"><span>Campus<br>Voice</span></a>
+    <nav class="side-nav">
+      <%- L('/', 'home', 'Home') %>
+      <%- L('/submit', 'send', 'Send feedback') %>
+      <%- L('/track', 'search', 'Track a submission') %>
+      <% if (user && user.role === 'admin') { %>
+        <div class="nav-label">Admin</div>
+        <%- L('/admin/dashboard', 'inbox', 'Dashboard', ['/admin/feedback']) %>
+        <%- L('/admin/users', 'users', 'Users') %>
+        <%- L('/reports', 'chart', 'Reports') %>
+      <% } %>
+      <% if (user && user.role === 'guidance') { %>
+        <div class="nav-label">Guidance</div>
+        <%- L('/guidance/dashboard', 'shield', 'Guidance inbox', ['/guidance/feedback']) %>
+        <%- L('/reports', 'chart', 'Reports') %>
+      <% } %>
+      <% if (user && (user.role === 'student' || user.role === 'teacher')) { %>
+        <div class="nav-label">Me</div>
+        <%- L('/student/dashboard', 'list', 'My submissions') %>
+      <% } %>
+    </nav>
+    <div class="side-foot">
+      <% if (user) { %>
+        <div class="user-chip"><span class="avatar" aria-hidden="true"><%= user.name.charAt(0).toUpperCase() %></span>
+          <span class="who"><b><%= user.name %></b><small><%= user.role %></small></span></div>
+        <form method="post" action="/logout"><button class="nav-link as-btn" type="submit"><%- icon('logout') %><span>Log out</span></button></form>
+      <% } else { %>
+        <%- L('/login', 'login', 'Log in') %>
+        <%- L('/signup', 'userplus', 'Sign up') %>
+      <% } %>
+      <%- themeBtn('nav-link as-btn') %>
+    </div>
+  </aside>
+  <main class="<%= _wm ? 'watermark' : '' %>" id="content">
+<% } %>

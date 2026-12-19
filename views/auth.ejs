@@ -1,0 +1,61 @@
+<%- include('partials/header', {title: mode === 'signup' ? 'Sign up' : 'Log in', bare: true}) %>
+<div class="auth-wrap">
+  <div class="auth-box <%= mode === 'signup' ? 'signup-active' : '' %>" id="auth-box">
+
+    <section class="pane pane-login" aria-label="Log in" <%= mode === 'signup' ? 'inert' : '' %>>
+      <form method="post" action="/login" data-validate novalidate>
+        <h2>Welcome back</h2>
+        <p class="hint">Log in to track and manage your feedback.</p>
+        <div class="error client-error" hidden>Please fill in all required fields.</div>
+        <% if (mode === 'login' && error) { %><div class="error" role="alert"><%= error %></div><% } %>
+        <label for="l-email">Email</label>
+        <div class="field"><%- icon('mail') %><input id="l-email" name="email" type="email" value="<%= mode === 'login' ? (v.email || '') : '' %>" required autocomplete="username"></div>
+        <label for="l-pass">Password</label>
+        <div class="field"><%- icon('lock') %><input id="l-pass" name="password" type="password" required autocomplete="current-password"></div>
+        <p style="margin-top:1.3rem"><button class="btn block" type="submit"><%- icon('login') %>Log in</button></p>
+        <p class="switch-mobile hint">New here? <button type="button" class="link-btn" data-switch="signup">Create an account</button></p>
+      </form>
+    </section>
+
+    <section class="pane pane-signup" aria-label="Sign up" <%= mode === 'signup' ? '' : 'inert' %>>
+      <form method="post" action="/signup" data-validate novalidate>
+        <h2>Create account</h2>
+        <p class="hint">Students and teachers can sign up here.</p>
+        <div class="error client-error" hidden>Please fill in all required fields.</div>
+        <% if (mode === 'signup' && errors.length) { %><div class="error" role="alert"><% errors.forEach(function (e) { %><div><%= e %></div><% }) %></div><% } %>
+        <label for="s-name">Full name</label>
+        <div class="field"><%- icon('user') %><input id="s-name" name="name" maxlength="80" value="<%= mode === 'signup' ? (v.name || '') : '' %>" required autocomplete="name"></div>
+        <label for="s-email">Email</label>
+        <div class="field"><%- icon('mail') %><input id="s-email" name="email" type="email" value="<%= mode === 'signup' ? (v.email || '') : '' %>" required autocomplete="email"></div>
+        <label for="s-role">I am a</label>
+        <div class="field"><%- icon('idcard') %><select id="s-role" name="role"><option value="student" <%= v.role === 'student' ? 'selected' : '' %>>Student</option><option value="teacher" <%= v.role === 'teacher' ? 'selected' : '' %>>Teacher</option></select></div>
+        <label for="s-pass">Password</label>
+        <div class="field"><%- icon('lock') %><input id="s-pass" name="password" type="password" required autocomplete="new-password"></div>
+        <p class="hint" style="margin:.3rem 0 0">8+ characters, with a letter and a number.</p>
+        <label for="s-conf">Confirm password</label>
+        <div class="field"><%- icon('lock') %><input id="s-conf" name="confirm" type="password" required autocomplete="new-password"></div>
+        <p style="margin-top:1.2rem"><button class="btn gold block" type="submit"><%- icon('userplus') %>Sign up</button></p>
+        <p class="switch-mobile hint">Already have an account? <button type="button" class="link-btn" data-switch="login">Log in</button></p>
+      </form>
+    </section>
+
+    <div class="overlay-wrap" aria-hidden="false">
+      <div class="overlay">
+        <div class="ov-panel ov-left">
+          <img src="/img/logo.svg" alt="">
+          <h2>Welcome back!</h2>
+          <p>Already part of Campus Voice? Log in to see your replies.</p>
+          <button type="button" class="btn ghost" data-switch="login"><%- icon('login') %>Log in</button>
+        </div>
+        <div class="ov-panel ov-right">
+          <img src="/img/logo.svg" alt="">
+          <h2>Hey, newcomer!</h2>
+          <p>Create an account to keep all your feedback in one place.</p>
+          <button type="button" class="btn gold" data-switch="signup"><%- icon('userplus') %>Sign up</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<%- include('partials/footer') %>
