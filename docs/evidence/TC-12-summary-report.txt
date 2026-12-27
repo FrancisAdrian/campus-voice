@@ -1,5 +1,0 @@
-CASE TC-12: summary-report
-GET /reports
-HTTP 200
-Summary labels present=true
-RESULT: PASS

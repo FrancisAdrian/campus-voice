@@ -1,5 +1,0 @@
-CASE TC-29: subject-and-message-one-character
-subject="A", message="ñ"
-HTTP 200
-Stored subject="A", message="ñ"
-RESULT: PASS

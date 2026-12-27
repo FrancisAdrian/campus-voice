@@ -1,5 +1,0 @@
-CASE TC-13: admin-add-guidance-account
-POST /admin/users
-HTTP 302
-role=guidance, bcrypt_hash=true
-RESULT: PASS

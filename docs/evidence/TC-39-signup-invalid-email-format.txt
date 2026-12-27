@@ -1,5 +1,0 @@
-CASE TC-39: signup-invalid-email-format
-POST /signup email="not-an-email"
-HTTP 400
-Account rows=0
-RESULT: PASS
