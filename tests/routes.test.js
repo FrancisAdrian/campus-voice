@@ -17,6 +17,13 @@ describe('public routes', () => {
     expect(res.status).toBe(200);
     expect(res.body.status).toBe('ok');
   });
+
+  it('GET /track renders a PostgreSQL timestamp', async () => {
+    const res = await request(app).get('/track?code=CV-TEST-0007');
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('Library hours');
+    expect(res.text).toContain('2026-10-24');
+  });
 });
 
 describe('anonymous access', () => {
