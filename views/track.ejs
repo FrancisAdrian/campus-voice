@@ -9,7 +9,7 @@
 <% if (item) { %>
 <div class="card" style="margin-top:1rem">
   <h2 style="margin-top:0"><%= item.subject %></h2>
-  <p><span class="badge s-<%= item.status %>"><%= item.status %></span> <span class="hint"><%= item.category %> · sent <%= item.created_at.slice(0,10) %></span></p>
+  <p><span class="badge s-<%= item.status %>"><%= item.status %></span> <span class="hint"><%= item.category %> · sent <%= new Date(item.created_at).toISOString().slice(0,10) %></span></p>
   <% if (item.response) { %><h2>Reply from the school</h2><div class="reply"><%= item.response %></div>
   <% } else { %><p class="hint">No reply yet. Check back soon.</p><% } %>
 </div>
