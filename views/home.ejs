@@ -1,11 +1,14 @@
 <%- include('partials/header', {title:'Home'}) %>
 <section class="hero">
+  <div>
+  <p class="tape">Welcome to Campus Voice</p>
   <h1>Your voice, <span class="hl">heard</span> by people who can act.</h1>
   <p class="lead">Send a concern or an idea, stay anonymous if you like, and follow the school's reply with a tracking code. No account needed.</p>
   <div class="actions">
     <a class="btn" href="/submit"><%- icon('send') %>Send feedback</a>
     <a class="btn gold" href="/track"><%- icon('search') %>Track a submission</a>
     <% if (!user) { %><a class="btn secondary" href="/signup"><%- icon('userplus') %>Create account</a><% } %>
+  </div>
   </div>
 </section>
 <div class="feature-grid">
